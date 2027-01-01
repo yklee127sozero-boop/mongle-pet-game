@@ -14,12 +14,15 @@ const RAR_BONUS={common:0,rare:1,epic:2,legendary:3};
 function rollTalent(rarity){const b=RAR_BONUS[rarity]||0,t={};STAT_KEYS.forEach(k=>t[k]=Math.min(10,1+rnd(10)+b));return t}   // 1~10 (등급 보너스)
 function ensureTal(p){if(!p.tal)p.tal=rollTalent(p.rarity);return p}
 const STAT_BASE={hp:20,atk:6,def:6,spd:6},STAT_GROW={hp:3.2,atk:1.4,def:1.2,spd:1.0},STAT_STAGE={hp:8,atk:3,def:3,spd:2};
-function statOf(p,k){ensureTal(p);return Math.round(STAT_BASE[k]+p.tal[k]*2+(p.lv-1)*STAT_GROW[k]+(p.stage-1)*STAT_STAGE[k])}
+/* 훈련: 공부/배틀로 쌓인 점수 → 능력치 보너스 (재능이 높을수록 효율이 좋아요) */
+function addTrain(p,k,n){if(!k)return;p.train=p.train||{hp:0,atk:0,def:0,spd:0};p.train[k]=(p.train[k]||0)+n}
+function trainBonus(p,k){const t=(p.train&&p.train[k])||0;ensureTal(p);return Math.min(40,Math.floor(t*(.6+p.tal[k]*.08)/4))}
+function statOf(p,k){ensureTal(p);return Math.round(STAT_BASE[k]+p.tal[k]*2+(p.lv-1)*STAT_GROW[k]+(p.stage-1)*STAT_STAGE[k])+trainBonus(p,k)}
 function talentStars(p){ensureTal(p);const avg=STAT_KEYS.reduce((a,k)=>a+p.tal[k],0)/4;return Math.max(1,Math.min(5,Math.round(avg/2)))}
 function starStr(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function statsHTML(p,compact){ensureTal(p);const best=STAT_KEYS.reduce((a,k)=>p.tal[k]>p.tal[a]?k:a,'hp');
   return `<div class="stats"><div class="row" style="justify-content:center;gap:6px"><b>Talent</b><span class="stars">${starStr(talentStars(p))}</span></div>`+
-   STAT_KEYS.map(k=>{const i=STAT_INFO[k];return `<div class="st"><span>${i.e} ${i.n}</span><b>${statOf(p,k)}</b><div class="tb"><i style="width:${p.tal[k]*10}%;background:${i.c}"></i></div><small>${p.tal[k]}/10</small></div>`}).join('')+
+   STAT_KEYS.map(k=>{const i=STAT_INFO[k];return `<div class="st"><span>${i.e} ${i.n}</span><b>${statOf(p,k)}${trainBonus(p,k)?`<em class="tr">+${trainBonus(p,k)}</em>`:''}</b><div class="tb"><i style="width:${p.tal[k]*10}%;background:${i.c}"></i></div><small>${p.tal[k]}/10</small></div>`}).join('')+
    (compact?'':`<small class="best">✨ Best talent: ${STAT_INFO[best].e} ${STAT_INFO[best].n} ${p.tal[best]}/10</small>`)+`</div>`}
 let S=loadState();S.pets.forEach(ensureTal);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}

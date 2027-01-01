@@ -44,24 +44,27 @@ const CHART={fire:['nature'],nature:['earth'],earth:['electric'],electric:['wate
 
 /* ===== 단어 월드 (5~7세 Pre-A1) : w=단어 / s=문장, e=그림(이모지 임시), ko=우리말 ===== */
 const WORLDS=[
- {id:'animals',name:'Animal Land',icon:'🐾',items:[
+ {id:'animals',stat:'hp',name:'Animal Land',icon:'🐾',items:[
   {w:'cat',e:'🐱',ko:'고양이'},{w:'dog',e:'🐶',ko:'강아지'},{w:'pig',e:'🐷',ko:'돼지'},{w:'cow',e:'🐮',ko:'소'},{w:'hen',e:'🐔',ko:'암탉'},
   {w:'fish',e:'🐟',ko:'물고기'},{w:'duck',e:'🦆',ko:'오리'},{w:'frog',e:'🐸',ko:'개구리'},{w:'bear',e:'🐻',ko:'곰'},{w:'lion',e:'🦁',ko:'사자'}]},
- {id:'colors',name:'Color Park',icon:'🎨',items:[
+ {id:'colors',stat:'spd',name:'Color Park',icon:'🎨',items:[
   {w:'red',e:'🔴',ko:'빨강'},{w:'blue',e:'🔵',ko:'파랑'},{w:'green',e:'🟢',ko:'초록'},{w:'yellow',e:'🟡',ko:'노랑'},
   {w:'pink',e:'🩷',ko:'분홍'},{w:'black',e:'⚫',ko:'검정'},{w:'white',e:'⚪',ko:'하양'},{w:'orange',e:'🟠',ko:'주황'}]},
- {id:'food',name:'Yummy Town',icon:'🍎',items:[
+ {id:'food',stat:'hp',name:'Yummy Town',icon:'🍎',items:[
   {w:'apple',e:'🍎',ko:'사과'},{w:'milk',e:'🥛',ko:'우유'},{w:'egg',e:'🥚',ko:'달걀'},{w:'rice',e:'🍚',ko:'밥'},{w:'bread',e:'🍞',ko:'빵'},
   {w:'pizza',e:'🍕',ko:'피자'},{w:'cake',e:'🍰',ko:'케이크'},{w:'banana',e:'🍌',ko:'바나나'},{w:'grape',e:'🍇',ko:'포도'},{w:'candy',e:'🍬',ko:'사탕'}]},
- {id:'numbers',name:'Number Hill',icon:'🔢',items:[
+ {id:'numbers',stat:'def',name:'Number Hill',icon:'🔢',items:[
   {w:'one',e:'1️⃣',ko:'하나'},{w:'two',e:'2️⃣',ko:'둘'},{w:'three',e:'3️⃣',ko:'셋'},{w:'four',e:'4️⃣',ko:'넷'},{w:'five',e:'5️⃣',ko:'다섯'},
   {w:'six',e:'6️⃣',ko:'여섯'},{w:'seven',e:'7️⃣',ko:'일곱'},{w:'eight',e:'8️⃣',ko:'여덟'},{w:'nine',e:'9️⃣',ko:'아홉'},{w:'ten',e:'🔟',ko:'열'}]},
- {id:'body',name:'Body Beach',icon:'🖐️',items:[
+ {id:'body',stat:'def',name:'Body Beach',icon:'🖐️',items:[
   {w:'eye',e:'👁️',ko:'눈'},{w:'nose',e:'👃',ko:'코'},{w:'ear',e:'👂',ko:'귀'},{w:'mouth',e:'👄',ko:'입'},
   {w:'hand',e:'✋',ko:'손'},{w:'foot',e:'🦶',ko:'발'},{w:'leg',e:'🦵',ko:'다리'},{w:'arm',e:'💪',ko:'팔'}]},
- {id:'go',name:'Go Go Road',icon:'🧭',items:[
+ {id:'go',stat:'spd',name:'Go Go Road',icon:'🧭',items:[
   {w:'up',e:'⬆️',ko:'위로'},{w:'down',e:'⬇️',ko:'아래로'},{w:'left',e:'⬅️',ko:'왼쪽'},{w:'right',e:'➡️',ko:'오른쪽'},{w:'go',e:'🟢',ko:'가요'},{w:'stop',e:'🛑',ko:'멈춰요'}]},
- {id:'talk',name:'Talk Tower',icon:'💬',items:[
+ {id:'game',stat:'atk',name:'Engmon Words',icon:'🎮',items:[
+  {w:'attack',e:'⚔️',ko:'공격'},{w:'catch',e:'🎯',ko:'잡다'},{w:'ball',e:'🔴',ko:'공'},{w:'shop',e:'🏪',ko:'상점'},{w:'map',e:'🗺️',ko:'지도'},
+  {w:'win',e:'🏆',ko:'이기다'},{w:'hatch',e:'🐣',ko:'부화하다'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'}]},
+ {id:'talk',stat:'atk',name:'Talk Tower',icon:'💬',items:[
   {s:'I see a cat.',e:'👀🐱',ko:'나는 고양이를 봐요'},{s:'I like red.',e:'❤️🔴',ko:'나는 빨강이 좋아요'},
   {s:'I have an apple.',e:'🙋🍎',ko:'나는 사과가 있어요'},{s:'It is a dog.',e:'🐶',ko:'그건 강아지예요'},
   {s:'I am happy.',e:'😊',ko:'나는 행복해요'},{s:'I can jump.',e:'🦘',ko:'나는 점프할 수 있어요'},

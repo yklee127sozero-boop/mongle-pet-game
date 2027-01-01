@@ -76,3 +76,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .st{display:grid;grid-template-columns:62px 34px 1fr 34px;align-items:center;gap:6px;margin:3px 0;font-weight:800}
 .st .tb{height:8px;background:#eadfd5;border-radius:6px;overflow:hidden}.st .tb i{display:block;height:100%;border-radius:6px}
 .st small{opacity:.6;text-align:right}.stats .best{display:block;text-align:center;margin-top:6px;font-weight:800;color:#c77d00}
+
+.st{grid-template-columns:62px 58px 1fr 34px!important}.tr{color:#1aa35a;font-style:normal;font-size:11px;margin-left:3px}
+.train{font-weight:800;color:#c77d00}

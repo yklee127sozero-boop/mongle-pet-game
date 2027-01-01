@@ -75,20 +75,21 @@ function study(wid){
   if(!wid){
     m.innerHTML='<div class="grid g2" id="wg"></div><button class="btn b2" data-go="maze" style="margin-top:12px">🧭 Maze Escape</button>';
     WORLDS.forEach(w=>{const n=chunk(w.items,STAGE_SIZE).length,st=chunk(w.items,STAGE_SIZE).reduce((a,_,i)=>a+(S.stars[w.id+'-'+i]||0),0);
-      const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
+      const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3} · ${STAT_INFO[w.stat].e}${STAT_INFO[w.stat].n}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
     return}
   const w=WORLDS.find(x=>x.id===wid);
-  m.innerHTML=`<div class="card center"><div style="font-size:44px">${w.icon}</div><div class="h2">${w.name}</div></div><div class="grid" id="sg"></div>`;
+  m.innerHTML=`<div class="card center"><div style="font-size:44px">${w.icon}</div><div class="h2">${w.name}</div><small>Training: ${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n} (${STAT_INFO[w.stat].ko})</small></div><div class="grid" id="sg"></div>`;
   chunk(w.items,STAGE_SIZE).forEach((items,i)=>{const s=S.stars[wid+'-'+i]||0;
     const t=h(`<button class="btn ${i%2?'b2':''}">Stage ${i+1} &nbsp; <span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`);t.onclick=()=>runStage(w,i,items);$('#sg').appendChild(t)});
 }
 async function runStage(w,i,items){
   const pet=activePet();if(!pet){toast('Hatch a monster first! 🥚');go('eggs');return}
-  busy=true;let perfect=0;
-  for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;await reward(pet,it.s?15:5,r.mode)}
+  busy=true;let perfect=0;const before=statOf(pet,w.stat);
+  for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;addTrain(pet,w.stat,(it.s?2:1)*(r.mode==='speak'?1:.5)*(r.wrong===0?1.5:1));await reward(pet,it.s?15:5,r.mode)}
+  const gain=statOf(pet,w.stat)-before;
   const stars=perfect>=items.length?3:perfect>=Math.ceil(items.length/2)?2:1,key=w.id+'-'+i,coins=stars*3;
   S.stars[key]=Math.max(S.stars[key]||0,stars);S.coins+=coins;S.balls.red++;save();toast('+1 🔴 ball');beep('win');busy=false;
-  const s=modal(`<div class="h2">Stage clear!</div><div style="font-size:44px" class="stars">${'⭐'.repeat(stars)}</div><p>+${coins} 🪙</p><div id="rb"></div>`);
+  const s=modal(`<div class="h2">Stage clear!</div><div style="font-size:44px" class="stars">${'⭐'.repeat(stars)}</div><p>+${coins} 🪙</p><p class="train">💪 ${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n} training${gain>0?` <b>+${gain}</b>`:' …keep going!'}</p><div id="rb"></div>`);
   const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('study',w.id)};$('#rb',s).appendChild(b);
 }
 
@@ -109,7 +110,7 @@ async function runBattle(p){
    <div id="pm"></div><div class="row"><b>${pl.names[p.stage-1]} ${el.icon}</b><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
   const em=monsterEl(eL.id,eStage,130),pm=monsterEl(p.line,p.stage,110);$('#em').appendChild(em);$('#pm').appendChild(pm);
   const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,eMax-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(Math.max(0,pMax-pHP))};hud();
-  const bm=t=>$('#bm').textContent=t;
+  const bm=t=>{$('#bm').textContent=t;narrate(t)};
   await new Promise(done=>{$('#atk').onclick=async()=>{
     const btn=$('#atk');btn.disabled=true;
     const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
@@ -117,7 +118,7 @@ async function runBattle(p){
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
       const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep('win');bm(`${crit?'Critical! ⚡ ':''}Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
     }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');bm('Blocked! 🛡️');await sleep(600)}else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
-    hud();await reward(p,item.s?6:2,r.mode);
+    addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));hud();await reward(p,item.s?6:2,r.mode);
     if(eHP<=0||pHP<=0)return done();btn.disabled=false};
   });
   const win=eHP<=0,coins=win?8:2;S.coins+=coins;if(win)S.balls.red++;save();busy=false;beep(win?'win':'bad');
@@ -142,10 +143,11 @@ function settings(){
   m.innerHTML=`<div class="card"><div class="h2">Parent zone</div>
    <div class="row"><span class="sp">🇰🇷 Show Korean hints</span><button class="btn g" id="t1" style="width:auto;margin:0;padding:8px 16px">${st.ko?'On':'Off'}</button></div>
    <div class="row" style="margin-top:8px"><span class="sp">🎤 Speech recognition ${Speech.supported?'':'(not supported here)'}</span><button class="btn g" id="t2" style="width:auto;margin:0;padding:8px 16px">${st.speech&&Speech.supported?'On':'Off'}</button></div>
-   <div class="row" style="margin-top:8px"><span class="sp">🔊 Sound effects</span><button class="btn g" id="t3" style="width:auto;margin:0;padding:8px 16px">${st.sound?'On':'Off'}</button></div></div>
+   <div class="row" style="margin-top:8px"><span class="sp">🔊 Sound effects</span><button class="btn g" id="t3" style="width:auto;margin:0;padding:8px 16px">${st.sound?'On':'Off'}</button></div>
+   <div class="row" style="margin-top:8px"><span class="sp">👆 Tap text to hear · hold to see Korean</span><button class="btn g" id="t4" style="width:auto;margin:0;padding:8px 16px">${st.read!==false?'On':'Off'}</button></div></div>
    <div class="card"><div class="h2">Progress</div><p>Words read correctly: <b>${known}</b> / ${ALL_WORDS.length}<br>Monsters: <b>${S.pets.length}</b> · Dex: <b>${Object.values(S.dex).filter(Boolean).length}</b> / ${LINES.length} lines</p></div>
    <button class="btn g" id="rs">Reset all data</button>`;
-  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};
+  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};$('#t4').onclick=()=>{st.read=st.read===false;save();settings()};
   let sure=false;$('#rs').onclick=()=>{if(!sure){sure=true;$('#rs').textContent='Tap again to erase everything';return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();go('home')};
 }
 
@@ -208,7 +210,7 @@ function maze(){
     if(!cl[d.o]){beep('bad');msg('Wall! 🧱');pm.classList.add('hit');setTimeout(()=>pm.classList.remove('hit'),400);return}
     pos.x+=d.dx;pos.y+=d.dy;moves++;place(pm,pos.x,pos.y,1.6);beep('tap');
     const qi=pickups.findIndex(q=>q.x===pos.x&&q.y===pos.y);
-    if(qi>=0){locked=true;const q=pickups.splice(qi,1)[0];pk.splice(qi,1)[0].remove();await sleep(250);const r=await runChallenge(q.w);if(p)await reward(p,5,r.mode);locked=false}
+    if(qi>=0){locked=true;const q=pickups.splice(qi,1)[0];pk.splice(qi,1)[0].remove();await sleep(250);const r=await runChallenge(q.w);if(p){addTrain(p,'spd',.5);await reward(p,5,r.mode)}locked=false}
     if(pos.x===n-1&&pos.y===n-1){locked=true;const stars=moves<=opt+2?3:moves<=opt*1.6?2:1,coins=3+stars*2;S.coins+=coins;S.balls.red++;S.mazeN=Math.min(6,n+1);save();beep('win');
       if(p)await reward(p,20,'speak');const s=modal(`<div class="h2">🎉 Escaped!</div><div class="stars" style="font-size:44px">${'⭐'.repeat(stars)}</div><p>${moves} moves · +${coins} 🪙 · +1 🔴</p><div id="rb"></div>`);
       const b=h('<button class="btn">Next maze</button>');b.onclick=()=>{closeLayer();render()};$('#rb',s).appendChild(b);return}
@@ -240,7 +242,7 @@ async function encounter(forceEl){
    <div class="msg" id="hm"></div><div class="ko" id="hk"></div><div class="row" style="justify-content:center;gap:8px" id="bt"></div>
    <button class="btn g" id="run">🏃 Run away</button></div>`;
   const wm=$('#wm'),mon=monsterEl(L.id,stage,150);wm.appendChild(mon);
-  const msg=t=>$('#hm').textContent=t;
+  const msg=t=>{$('#hm').textContent=t;narrate(t)};
   const wild=`A wild ${name} appears!`;msg(wild);Speech.speak(wild);await sleep(900);
   const pickBall=()=>new Promise(res=>{const bt=$('#bt');bt.innerHTML='';
     for(const k in BALLS){if(S.balls[k]<=0)continue;const b=h(`<button class="tile" data-b="${k}" style="padding:8px 14px"><span class="big" style="font-size:30px">${BALLS[k].e}</span>${BALLS[k].name} ×${S.balls[k]}</button>`);b.onclick=()=>res(k);bt.appendChild(b)}
