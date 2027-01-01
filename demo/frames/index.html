@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engmon 프레임 애니메이션 데모</title>
+<meta name="claude:search" content="Frame-by-frame animation demo for Engmon: a fire fox monster drawn as 6 frames (idle, blink, charge, fire breath) played as a real animation with breathing, hop, attack with a flying fireball, and hurt reactions.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1b1530;color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:10px}h1{font-size:19px;margin:4px 0 8px}
+#stage{position:relative;width:100%;aspect-ratio:1/.8;border-radius:18px;overflow:hidden;background:linear-gradient(#5a7bd8 0%,#9fd0ff 55%,#7fcf7a 55%,#4da64b 100%)}
+#shake{position:absolute;inset:0}
+.m{position:absolute;bottom:8%;width:46%;transform-origin:50% 100%}
+.m img{width:100%;display:block}
+#me{left:1%}#foe{right:1%}#foe .fl{transform:scaleX(-1)}
+.fl{transform-origin:50% 100%}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fl{position:absolute;inset:0;opacity:0;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.b{border:0;border-radius:13px;background:#ff8fb3;color:#fff;font-weight:900;font-size:14px;padding:11px 13px;box-shadow:0 3px 0 #d9658c}
+.note{font-size:12px;opacity:.7;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🦊 Engmon 프레임 애니메이션</h1>
+<div id="stage"><div id="shake">
+  <div class="m" id="me"><div class="fl"><img src="f/fire2_1.png"></div></div>
+  <div class="m" id="foe"><div class="fl"><img src="f/fire2_1.png"></div></div>
+</div><canvas id="fx"></canvas><div id="fl"></div></div>
+<div class="bar" id="bar"></div>
+<div class="note">그림 6장(기본 3 + 눈감기 1 + 불 모으기 1 + 불 뿜기 1)만으로 움직여요.<br>기본 자세는 숨쉬기와 눈 깜빡임이 자동으로 반복돼요.</div>
+</div>
+<script src="fx.js"></script>
+<script>
+const $=s=>document.querySelector(s),st=$('#stage'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+FX.init($('#fx'),{shake:$('#shake'),flash:$('#fl')});
+const FR=[1,2,3,4,5,6].map(i=>{const im=new Image();im.src='f/fire2_'+i+'.png';return im.src});
+class Mon{
+  constructor(box){this.box=box;this.img=box.querySelector('img');this.fl=box.querySelector('.fl');this.busy=false;this.t=0;this.set(0);this.loop()}
+  set(i){this.img.src=FR[i]}
+  async loop(){ // idle: 1-2-3-2 반복 + 가끔 눈 깜빡임
+    const seq=[0,1,2,1];let k=0,last=performance.now(),blink=0;
+    const tick=(now)=>{requestAnimationFrame(tick);this.t=now/1000;
+      if(!this.busy){const b=Math.sin(this.t*2.3);this.box.style.transform=`scale(${1-.012*b},${1+.02*b})`}};
+    requestAnimationFrame(tick);
+    for(;;){await sleep(240);if(this.busy)continue;
+      if(Math.random()<.07){this.set(3);await sleep(140);continue}
+      k=(k+1)%4;this.set(seq[k])}}
+  async anim(name){if(this.busy)return;this.busy=true;await name(this);this.busy=false;this.box.style.transform='';this.fl.style.filter='';this.set(0)}
+}
+const me=new Mon($('#me')),foe=new Mon($('#foe'));
+const pos=(m,fx,fy)=>{const r=m.box.getBoundingClientRect(),s=st.getBoundingClientRect();return [r.left-s.left+r.width*fx,r.top-s.top+r.height*fy]};
+const tw=(el,css,ms)=>{el.style.transition=`transform ${ms}ms ease-out`;el.style.transform=css;return sleep(ms)};
+async function hurt(m){m.set(3);m.fl.style.filter='brightness(1.2) sepia(1) saturate(6) hue-rotate(-30deg)';
+  for(let i=0;i<8;i++){m.box.style.transition='none';m.box.style.transform=`translateX(${(i%2?1:-1)*(10-i)}px)`;await sleep(45)}
+  m.box.style.transform='';m.fl.style.filter='';await sleep(100)}
+async function attack(m,foeM,left){
+  m.set(4);await tw(m.box,`translateX(${left?-8:8}px) scale(1.04,.96)`,150);
+  m.set(5);const f=left?.66:.34,a=pos(m,left?.86:.14,.42),b=pos(foeM,.5,.5);
+  tw(m.box,`translateX(${left?-16:16}px) scale(.98,1.03)`,120);await sleep(90);
+  FX.shoot('fire',a[0],a[1],b[0],b[1],()=>foeM.anim(hurt),.45);
+  await sleep(110);await tw(m.box,'',220)}
+async function hop(m){for(let i=0;i<2;i++){m.set(1);await tw(m.box,'translateY(-40px) scale(.96,1.05)',200);await tw(m.box,'translateY(0) scale(1.06,.93)',170);m.set(0);await tw(m.box,'',80)}}
+async function evo(m){const a=pos(m,.5,.5);FX.evolve(a[0],a[1]);m.fl.style.filter='brightness(3)';await sleep(1300);m.fl.style.filter='';await sleep(200)}
+[['⚔️ Attack',()=>me.anim(m=>attack(m,foe,false))],['🔄 상대가 공격',()=>foe.anim(m=>attack(m,me,true))],['🦘 Hop',()=>me.anim(hop)],['💥 Hurt',()=>me.anim(hurt)],['🌟 Evolve FX',()=>me.anim(evo)]]
+.forEach(([t,fn])=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=fn;$('#bar').appendChild(b)});
+</script>
+</body>
+</html>
