@@ -42,6 +42,18 @@ function eggEl(el,rarity,px,wob){
   if(imgOK[path]===false)ph();else{const im=new Image();im.src=path;im.onerror=()=>{imgOK[path]=false;ph()};im.onload=()=>{imgOK[path]=true};d.appendChild(im)}
   return d}
 
+
+/* ===== 이름표 (속성 배지 + 이름 + Lv + 진화 점) ===== */
+function elBadge(el,px){
+  const e=ELEMENTS[el];px=px||34;
+  return `<span class="elb" style="--ec:${e.color};--bp:${px}px"><img src="assets/gems/gem_${el}.png" alt="${e.name}" onerror="this.replaceWith(document.createTextNode('${e.icon}'))"></span>`}
+/* o: {name, el, lv, stage, rarity, size:'s'|'m'|'l', side:'left'|'right'} */
+function nameTag(o){
+  const e=ELEMENTS[o.el],r=o.rarity&&o.rarity!=='common'?rarOf(o.rarity):null,sz=o.size||'m';
+  const pips=o.stage?`<span class="pips">${[1,2,3,4].map(i=>`<i class="${i<=o.stage?'on':''}"></i>`).join('')}</span>`:'';
+  return `<div class="ntag ${sz} ${o.side==='right'?'rt':''}" style="--ec:${e.color}">${elBadge(o.el,sz==='l'?46:sz==='s'?28:36)}
+   <div class="nt"><div class="nm">${o.name}</div><div class="sb"><span class="en">${e.name}</span>${o.lv?`<span class="lv">Lv.${o.lv}</span>`:''}${pips}</div></div>${r?`<span class="rr" style="--rc:${r.color}">${r.name}</span>`:''}</div>`}
+
 /* 모달/시트 */
 function modal(html){const l=$('#layer');l.className='on mid';l.innerHTML=`<div class="sheet">${html}</div>`;return l.firstChild}
 function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}

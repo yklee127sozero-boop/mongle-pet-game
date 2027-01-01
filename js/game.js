@@ -9,7 +9,7 @@ function render(arg){
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
   main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'English Monsters',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -29,8 +29,7 @@ function home(){
   const p=activePet(),m=main();
   if(!p){m.innerHTML=`<div class="card center"><div class="h2">Welcome! 👋</div><p>You have ${S.eggs.length} gem${S.eggs.length===1?'':'s'}.<br>Read words aloud to awaken one!</p><button class="btn" data-go="eggs">💎 Go to Gems</button></div>`;return}
   const L=lineOf(p.line),r=rarOf(p.rarity),el=ELEMENTS[L.el],nextLv=STAGE_LV[p.stage];
-  m.innerHTML=`<div class="card center"><div id="pm"></div><div class="h2" id="pn">${L.names[p.stage-1]} <span class="rar" style="background:${r.color}">${r.name}</span></div>
-   <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
+  m.innerHTML=`<div class="card center"><div id="pm"></div><div class="tagrow" id="pn">${nameTag({name:L.names[p.stage-1],el:L.el,lv:p.lv,stage:p.stage,rarity:p.rarity,size:'l'})}</div>
    <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small>${statsHTML(p)}</div>
    <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
    <button class="btn b2" data-go="hunt">🎯 Shop</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
@@ -64,7 +63,7 @@ async function hatch(i){
   const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
   S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);noteBest(pet);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
-  const s=modal('<div class="h2">💎 It awakened!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
+  const s=modal('<div class="h2">💎 It awakened!</div><div id="hm"></div><div class="tagrow">'+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:egg.rarity,size:'l'})+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
 }
@@ -106,9 +105,9 @@ async function runBattle(p){
   const eL=LINES[rnd(LINES.length)],eStage=Math.max(1,Math.min(4,p.stage-rnd(2))),eEl=ELEMENTS[eL.el];
   const ep=ensureTal({stage:eStage,lv:STAGE_LV[eStage-1]+rnd(3),rarity:'common'}),pMax=3+Math.floor(statOf(p,'hp')/45),eMax=5+Math.floor(statOf(ep,'hp')/45);let eHP=eMax,pHP=pMax;const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
   const m=main();
-  m.innerHTML=`<div class="card center"><div class="row"><b id="en">${eL.names[eStage-1]} ${eEl.icon}</b><span class="sp"></span><span id="ehp"></span></div><div id="em" style="min-height:150px"></div>
+  m.innerHTML=`<div class="card center"><div class="row"><span id="en">${nameTag({name:eL.names[eStage-1],el:eL.el,lv:ep.lv,stage:eStage,size:'m'})}</span><span class="sp"></span><span id="ehp"></span></div><div id="em" style="min-height:150px"></div>
    <div class="msg" id="bm">${adv?'Super effective! 💥':weak?'Tough enemy… 😬':'A wild monster appeared!'}</div>
-   <div id="pm"></div><div class="row"><b>${pl.names[p.stage-1]} ${el.icon}</b><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
+   <div id="pm"></div><div class="row"><span>${nameTag({name:pl.names[p.stage-1],el:pl.el,lv:p.lv,stage:p.stage,size:'m'})}</span><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
   const em=monsterEl(eL.id,eStage,130),pm=monsterEl(p.line,p.stage,110);$('#em').appendChild(em);$('#pm').appendChild(pm);
   const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,eMax-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(Math.max(0,pMax-pHP))};hud();
   const bm=t=>{$('#bm').textContent=t;narrate(t)};
@@ -131,10 +130,10 @@ async function runBattle(p){
 /* ---------- DEX ---------- */
 function dex(){
   const m=main();let html=`<div class="card center"><div class="h2">📖 Found ${Object.values(S.dex).filter(Boolean).length} / ${LINES.length}</div><small>Tap a monster to see details</small></div>`;
-  for(const k in ELEMENTS){html+=`<div class="h2">${ELEMENTS[k].icon} ${ELEMENTS[k].name}</div><div class="grid g3" id="dx-${k}"></div>`}
+  for(const k in ELEMENTS){html+=`<div class="dexh" style="--ec:${ELEMENTS[k].color}">${elBadge(k,30)}${ELEMENTS[k].name}</div><div class="grid g2" id="dx-${k}"></div>`}
   m.innerHTML=html;
-  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:2px"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}${(S.best||{})[L.id]?` <span class="stars" style="font-size:10px">${'★'.repeat(S.best[L.id])}</span>`:''}</small></button>`);
-    const row=$('.row',t);for(let st=1;st<=4;st++)row.appendChild(monsterEl(L.id,st,st===4?30:28,{sil:st>got}));
+  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:1px;flex-wrap:nowrap"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}${(S.best||{})[L.id]?` <span class="stars" style="font-size:10px">${'★'.repeat(S.best[L.id])}</span>`:''}</small></button>`);
+    const row=$('.row',t);for(let st=1;st<=4;st++)row.appendChild(monsterEl(L.id,st,st===4?38:34,{sil:st>got}));
     t.onclick=()=>{if(!got){toast('Not found yet 🔒');return}dexDetail(L)};$('#dx-'+L.el).appendChild(t)});
 }
 
@@ -238,7 +237,7 @@ async function encounter(forceEl){
   if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
   busy=true;const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=pickWeighted([{w:60,s:1},{w:28,s:2},{w:10,s:3},{w:2,s:4}]).s,rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
   let tries=3,caught=false;const m=main();
-  m.innerHTML=`<div class="card center"><div class="row"><b>${el.icon} ${name}</b><span class="sp"></span><span class="rar" style="background:${rar.color}">${rar.name}</span></div>
+  m.innerHTML=`<div class="card center"><div class="row">${nameTag({name:name,el:L.el,stage:stage,rarity:rar.id,size:'m'})}</div>
    <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
    <div class="msg" id="hm"></div><div class="ko" id="hk"></div><div class="row" style="justify-content:center;gap:8px" id="bt"></div>
    <button class="btn g" id="run">🏃 Run away</button></div>`;

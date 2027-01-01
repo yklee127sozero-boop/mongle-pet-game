@@ -5,13 +5,12 @@ function box(){
   if(!S.pets.length){m.innerHTML='<div class="card center"><p>No monsters yet!</p><button class="btn" data-go="eggs">🥚 Go to Eggs</button></div>';return}
   m.innerHTML=`<div class="card center"><div class="h2">📦 My Monsters (${S.pets.length})</div><small>🍬 Candy ×${S.candy||0} · Tap a monster to raise it!</small></div><div class="grid g3" id="bx"></div>`;
   S.pets.map((p,i)=>({p,i})).sort((a,b)=>(b.i===S.active)-(a.i===S.active)||talentStars(b.p)-talentStars(a.p)||b.p.lv-a.p.lv).forEach(({p,i})=>{
-    const L=lineOf(p.line),r=rarOf(p.rarity),t=h(`<button class="tile" style="padding:6px;${i===S.active?'outline:3px solid #ff8fb3':''}"><span class="rar" style="background:${r.color};font-size:9px">${r.name}</span><div class="mslot"></div><b style="font-size:12px">${L.names[p.stage-1]}</b><small>Lv.${p.lv} · <span class="stars" style="font-size:11px">${starStr(talentStars(p))}</span></small></button>`);
+    const L=lineOf(p.line),r=rarOf(p.rarity),t=h(`<button class="tile" style="padding:6px;position:relative;${i===S.active?'outline:3px solid #ff8fb3':''}">${elBadge(L.el,22)}<span class="rar" style="background:${r.color};font-size:9px">${r.name}</span><div class="mslot"></div><b style="font-size:12px">${L.names[p.stage-1]}</b><small style="opacity:1;color:#8b7a6a">Lv.${p.lv}</small><div class="stars" style="font-size:12px;color:#ffb300;letter-spacing:1px">${starStr(talentStars(p))}</div></button>`);
     $('.mslot',t).appendChild(monsterEl(p.line,p.stage,66));t.onclick=()=>petDetail(i);$('#bx').appendChild(t)});
 }
 function petDetail(i){
   const p=S.pets[i];if(!p)return;const L=lineOf(p.line),el=ELEMENTS[L.el],r=rarOf(p.rarity),isA=i===S.active,candy=S.candy||0;
-  const s=modal(`<div id="pdm"></div><div class="h2">${L.names[p.stage-1]} <span class="rar" style="background:${r.color}">${r.name}</span></div>
-   <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
+  const s=modal(`<div id="pdm"></div><div class="tagrow">${nameTag({name:L.names[p.stage-1],el:L.el,lv:p.lv,stage:p.stage,rarity:p.rarity,size:'l'})}</div>
    <div class="bar" style="margin:6px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}</small>${statsHTML(p)}
    <div class="grid g2" style="margin-top:10px"><button class="btn ${isA?'g':''}" id="pa" ${isA?'disabled':''}>${isA?'🤝 Partner':'🤝 Make partner'}</button>
    <button class="btn b2" id="pc" ${candy>0?'':'disabled'}>🍬 Candy ×${candy}<small style="display:block;font-size:10px">+40 XP</small></button></div>
@@ -28,7 +27,7 @@ function petDetail(i){
 }
 function dexDetail(L){
   const got=S.dex[L.id]||0,el=ELEMENTS[L.el],own=S.pets.filter(p=>p.line===L.id).length,best=(S.best||{})[L.id]||0;
-  const s=modal(`<div class="h2">${el.icon} ${L.names[Math.max(0,got-1)]}</div><div class="row" id="fr" style="justify-content:center;gap:4px"></div>
+  const s=modal(`<div class="tagrow">${nameTag({name:got?L.names[got-1]:'???',el:L.el,stage:got||0,size:'l'})}</div><div class="row" id="fr" style="justify-content:center;gap:4px"></div>
    <p>${L.names.map((n,i)=>i<got?n:'???').join(' → ')}</p><div>Best talent: <span class="stars">${best?starStr(best):'—'}</span> · Owned: <b>${own}</b></div><div id="cb"></div>`);
   for(let st=1;st<=4;st++)$('#fr',s).appendChild(monsterEl(L.id,st,64,{sil:st>got}));
   Speech.speak(L.names[got-1]);const b=h('<button class="btn">OK</button>');b.onclick=closeLayer;$('#cb',s).appendChild(b);

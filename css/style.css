@@ -100,3 +100,25 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 }
 
 .mslot{margin:4px 0;display:flex;justify-content:center}
+
+/* ===== 이름표 ===== */
+.elb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--bp,34px);height:var(--bp,34px);border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff 0%,color-mix(in srgb,var(--ec) 22%,#fff) 70%);border:2.5px solid var(--ec);box-shadow:0 2px 0 color-mix(in srgb,var(--ec) 55%,#000 0%);font-size:calc(var(--bp,34px)*.55)}
+.elb img{width:74%;height:74%;object-fit:contain}
+.ntag{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#fff;border:2.5px solid var(--ec);border-radius:999px;padding:4px 14px 4px 4px;
+ box-shadow:0 3px 0 color-mix(in srgb,var(--ec) 45%,#fff),0 6px 12px #3b2b3f14;text-align:left;position:relative}
+.ntag .nt{min-width:0;line-height:1.1}
+.ntag .nm{font-weight:900;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntag .sb{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;font-weight:800}
+.ntag .en{color:color-mix(in srgb,var(--ec) 78%,#000);text-transform:uppercase;letter-spacing:.6px;font-size:10px}
+.ntag .lv{background:color-mix(in srgb,var(--ec) 16%,#fff);color:color-mix(in srgb,var(--ec) 70%,#000);border-radius:8px;padding:0 6px}
+.ntag .pips{display:inline-flex;gap:3px;margin-left:2px}.ntag .pips i{width:7px;height:7px;border-radius:50%;background:#e7dccf}.ntag .pips i.on{background:var(--ec)}
+.ntag .rr{margin-left:2px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#fff;background:var(--rc);border-radius:8px;padding:2px 7px;text-transform:uppercase}
+.ntag.l{padding-right:18px}.ntag.l .nm{font-size:21px}.ntag.l .sb{font-size:12px}.ntag.l .pips i{width:9px;height:9px}
+.ntag.s{padding:3px 10px 3px 3px;gap:6px}.ntag.s .nm{font-size:13px}.ntag.s .sb{font-size:10px;margin-top:2px}.ntag.s .pips,.ntag.s .rr{display:none}
+.ntag.rt{flex-direction:row-reverse;padding:4px 4px 4px 14px;text-align:right}
+.ntag.rt .sb{justify-content:flex-end}
+.tagrow{display:flex;justify-content:center;margin:6px 0 8px}
+.dexh{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;font-weight:900;font-size:17px;color:color-mix(in srgb,var(--ec) 70%,#000)}
+.dexh::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ec),transparent)}
+.tile .elb{position:absolute;left:4px;top:4px}
