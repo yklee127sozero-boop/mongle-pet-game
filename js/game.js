@@ -47,11 +47,11 @@ function eggs(){
   const m=main(),canFree=S.lastFree!==todayStr();
   m.innerHTML=`<div class="card"><div class="h2">Get an egg</div>
    <button class="btn b2" id="free" ${canFree?'':'disabled'}>🎁 Free daily egg ${canFree?'':'(come back tomorrow)'}</button>
-   <button class="btn g" id="buy" ${S.coins>=20?'':'disabled'}>🪙 20 — Random egg</button></div>
+   <button class="btn g" id="buy" ${S.coins>=60?'':'disabled'}>🪙 60 — Random egg</button></div>
    <div class="h2">My eggs (${S.eggs.length})</div><div class="grid g2" id="eg"></div>
    ${S.eggs.length?'<p class="center"><small>Tap an egg, then read 5 words to hatch it!</small></p>':''}`;
   $('#free').onclick=()=>{S.lastFree=todayStr();S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
-  $('#buy').onclick=()=>{if(S.coins<20)return;S.coins-=20;S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
+  $('#buy').onclick=()=>{if(S.coins<60)return;S.coins-=60;S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
   S.eggs.forEach((e,i)=>{const r=rarOf(e.rarity),t=h(`<button class="tile"><span class="rar" style="background:${r.color}">${r.name}</span><div style="margin:6px 0" class="eslot"></div>${ELEMENTS[e.el].name}<small>Tap to hatch</small></button>`);
     $('.eslot',t).appendChild(eggEl(e.el,e.rarity,70));t.onclick=()=>hatch(i);$('#eg').appendChild(t)});
 }
@@ -89,7 +89,7 @@ async function runStage(w,i,items){
   for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;addTrain(pet,w.stat,(it.s?2:1)*(r.mode==='speak'?1:.5)*(r.wrong===0?1.5:1));await reward(pet,it.s?15:5,r.mode)}
   const gain=statOf(pet,w.stat)-before;
   const stars=perfect>=items.length?3:perfect>=Math.ceil(items.length/2)?2:1,key=w.id+'-'+i,coins=stars*3;
-  S.stars[key]=Math.max(S.stars[key]||0,stars);S.coins+=coins;S.balls.red++;save();toast('+1 🔴 ball');beep('win');busy=false;
+  S.stars[key]=Math.max(S.stars[key]||0,stars);S.coins+=coins;if(stars>=2){S.balls.red++;toast('+1 🔴 ball')}save();beep('win');busy=false;
   const s=modal(`<div class="h2">Stage clear!</div><div style="font-size:44px" class="stars">${'⭐'.repeat(stars)}</div><p>+${coins} 🪙</p><p class="train">💪 ${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n} training${gain>0?` <b>+${gain}</b>`:' …keep going!'}</p><div id="rb"></div>`);
   const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('study',w.id)};$('#rb',s).appendChild(b);
 }
@@ -122,7 +122,7 @@ async function runBattle(p){
     addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));hud();await reward(p,item.s?6:2,r.mode);
     if(eHP<=0||pHP<=0)return done();btn.disabled=false};
   });
-  const win=eHP<=0,coins=win?8:2;S.coins+=coins;if(win)S.balls.red++;save();busy=false;beep(win?'win':'bad');
+  const win=eHP<=0,coins=win?5:1;S.coins+=coins;if(win&&Math.random()<.5)S.balls.red++;save();busy=false;beep(win?'win':'bad');
   const s=modal(`<div class="h2">${win?'🎉 You win!':'Good try! 💪'}</div><p>+${coins} 🪙</p><div id="rb"></div>`);
   const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('home')};$('#rb',s).appendChild(b);
   if(win){const r=gainXP(p,20);if(r.evolved){closeLayer();await showEvolve(p,r.from);go('home')}}
@@ -225,7 +225,7 @@ function maze(){
 
 /* ---------- CATCH! : "Throw the ball!" 이라고 말해서 야생 몬스터 잡기 ---------- */
 const BALLS={red:{e:'🔴',name:'Red',mult:1,price:5,ko:'빨간'},blue:{e:'🔵',name:'Blue',mult:1.5,price:15,ko:'파란'},gold:{e:'🟡',name:'Gold',mult:2.5,price:40,ko:'금색'}};
-const CATCH_BASE={common:.6,rare:.4,epic:.25,legendary:.12};
+const CATCH_BASE={common:.45,rare:.28,epic:.14,legendary:.06};
 function hunt(){
   const m=main();
   m.innerHTML=`<div class="card center"><div class="h2">🎯 Catch!</div><p>Walk around the world, meet wild monsters and say<br><b>“Throw the ball!”</b> to catch them!</p><button class="btn" id="ex">🗺️ Explore the World</button></div>
@@ -236,7 +236,7 @@ function hunt(){
 }
 async function encounter(forceEl){
   if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
-  busy=true;const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=1+rnd(Math.min(3,(pet?pet.stage:1)+1)),rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
+  busy=true;const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=pickWeighted([{w:60,s:1},{w:28,s:2},{w:10,s:3},{w:2,s:4}]).s,rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
   let tries=3,caught=false;const m=main();
   m.innerHTML=`<div class="card center"><div class="row"><b>${el.icon} ${name}</b><span class="sp"></span><span class="rar" style="background:${rar.color}">${rar.name}</span></div>
    <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
@@ -254,7 +254,7 @@ async function encounter(forceEl){
     const r=await runChallenge(item);S.balls[k]--;save();tries--;
     const ball=h(`<div class="ball">${BALLS[k].e}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
     mon.style.transition='all .3s';mon.style.transform='scale(.1)';mon.style.opacity='0';await sleep(350);ball.classList.remove('fly');ball.classList.add('wobble');
-    const chance=Math.min(.95,CATCH_BASE[rar.id]*BALLS[k].mult*(1-.12*(stage-1))+(r.wrong===0&&r.mode==='speak'?.1:0));
+    const chance=Math.min(.95,CATCH_BASE[rar.id]*BALLS[k].mult*(1-.15*(stage-1))+(r.wrong===0&&r.mode==='speak'?.1:0));
     const win=Math.random()<chance;const counts=['one','two','three'];
     for(let i=0;i<3;i++){msg(counts[i]+'…');Speech.speak(counts[i]);await sleep(800);if(!win&&i===2)break}
     ball.remove();

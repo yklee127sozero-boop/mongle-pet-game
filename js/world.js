@@ -46,6 +46,7 @@ let WLOOP=0;const WIMG={};
 function wimg(n){let e=WIMG[n];if(e===undefined){e=WIMG[n]={im:new Image(),ok:false};e.im.onload=()=>{e.ok=true};e.im.onerror=()=>{e.ok=null};e.im.src='assets/world/'+n+'.png'}return e.ok?e.im:null}
 function world(){
   if(!WMAP)WMAP=buildWorld();const M=WMAP,W=wState(),m=main();
+  if(!W.act||W.actDay!==W.day){const a=M.chests.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}W.act=a.slice(0,10);W.actDay=W.day;save()}   // 하루 10개만 ★
   m.innerHTML=`<div class="card" style="padding:8px"><div class="row" style="margin-bottom:6px"><b id="wb"></b><span class="sp"></span><span id="wbl"></span></div>
    <canvas id="wc" style="width:100%;height:min(56vh,480px);border-radius:14px;display:block;touch-action:none"></canvas>
    <div id="dp" style="display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:6px;justify-content:center;margin-top:8px">
@@ -72,17 +73,17 @@ function world(){
   const solid=(x,y)=>x<0||y<0||x>=WSIZE||y>=WSIZE||M.t[y][x]===TILE.BLOCK||M.t[y][x]===TILE.SHOP||M.t[y][x]===TILE.HOUSE;
   const opened=()=>new Set(W.opened);
   const hud=()=>{const b=M.bio[W.y][W.x],e=ELEMENTS[b];$('#wb').textContent=Math.hypot(W.x-WC,W.y-WC)<7?'🏘️ Engmon Town':(e?e.icon:'')+' '+BIO[b].n;
-    $('#wbl').textContent=Object.keys(BALLS).map(k=>BALLS[k].e+S.balls[k]).join('  ')+'  🎁'+(M.chests.length-W.opened.length)};hud();
+    $('#wbl').textContent=Object.keys(BALLS).map(k=>BALLS[k].e+S.balls[k]).join('  ')+'  🎁'+Math.max(0,W.act.length-W.opened.filter(x=>W.act.includes(x)).length)};hud();
   async function arrive(){
     const tt=M.t[W.y][W.x],id=W.y*WSIZE+W.x;W.steps++;hud();save();
-    if(tt===TILE.CHEST&&!W.opened.includes(id)){held=null;await openChest(id);return}
+    if(tt===TILE.CHEST&&W.act.includes(id)&&!W.opened.includes(id)){held=null;await openChest(id);return}
     const near=[[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>M.t[W.y+dy]&&M.t[W.y+dy][W.x+dx]===TILE.SHOP);
     if(near){held=null;toast('🏪 Shop');go('hunt');return}
-    if(tt===TILE.TALL&&Math.random()<.17){held=null;wild()}}
+    if(tt===TILE.TALL&&Math.random()<.12){held=null;wild()}}
   async function openChest(id){busy=true;
     const item=shuffle(ALL_WORDS.filter(x=>x.w))[0];W.opened.push(id);save();
     busy=false;const r=await runChallenge(item);busy=true;
-    const roll=Math.random(),k=roll<.7?'red':roll<.95?'blue':'gold',n=k==='red'?2+rnd(2):1,coin=5+rnd(10);
+    const roll=Math.random(),k=roll<.8?'red':roll<.97?'blue':'gold',n=k==='red'?(Math.random()<.2?2:1):1,coin=2+rnd(5);
     S.balls[k]+=n;S.coins+=coin;save();beep('evo');
     const s=modal(`<div class="h2">🎁 You got!</div><div class="word long">${BALLS[k].e} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}</div><div id="cb"></div>`);
     const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('world')};$('#cb',s).appendChild(b);}
@@ -107,7 +108,7 @@ function world(){
         const isB=k===TILE.BLOCK,nm=isB?b+'_block'+(((x*7+y*3)%2)+1):b+'_deco',oI=wimg(nm);
         if(oI){const s=isB?T*1.08:T*.6;cx.drawImage(oI,X+(T-s)/2,Y+T-s+(isB?T*.04:-T*.1),s,s)}
         else{cx.font=`${T*.78}px serif`;cx.fillText(M.deco[y][x],X+T/2,Y+T/2+2)}}
-      if(k===TILE.CHEST){const o=op.has(y*WSIZE+x),cI=wimg(o?'chest_open':'chest'),bob=o?0:Math.sin(now/260+x)*2;
+      if(k===TILE.CHEST&&W.act.includes(y*WSIZE+x)){const o=op.has(y*WSIZE+x),cI=wimg(o?'chest_open':'chest'),bob=o?0:Math.sin(now/260+x)*2;
         if(cI)cx.drawImage(cI,X+T*.1,Y+T*.1+bob,T*.8,T*.8);else{cx.font=`${T*.7}px serif`;cx.globalAlpha=o?.3:1;cx.fillText(o?'📭':'🎁',X+T/2,Y+T/2+2+bob);cx.globalAlpha=1}}
       if(k===TILE.SHOP||k===TILE.HOUSE){const bI=wimg(k===TILE.SHOP?'shop':'house');if(bI)cx.drawImage(bI,X-T*.1,Y-T*.1,T*1.2,T*1.2);else{cx.font=`${T*.95}px serif`;cx.fillText(k===TILE.SHOP?'🏪':'🏠',X+T/2,Y+T/2)}}}
     // 동행 몬스터 → 주인공
