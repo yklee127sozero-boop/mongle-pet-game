@@ -331,3 +331,7 @@ const NAVIMG={home:'home',study:'study',battle:'battle',eggs:'gems',box:'monster
     const im=new Image();im.onload=()=>{i.innerHTML='';im.className='navimg';im.alt='';i.appendChild(im)};im.src='assets/ui/nav_'+n+'.png'});
   const c=new Image();c.onload=()=>{COINIMG=true;try{render()}catch(e){}};c.src='assets/ui/coin.png';
 })();
+
+/* UI 스킨 로더 */
+(()=>{const names={pink:'btn_pink',blue:'btn_blue',gray:'btn_gray',green:'btn_green',panel:'panel'};let n=0;const tot=Object.keys(names).length;
+  for(const k in names){const p='assets/ui/'+names[k]+'.png',im=new Image();im.onload=()=>{document.documentElement.style.setProperty('--sk-'+k,`url(${new URL(A(p),location.href).href})`);if(++n===tot)document.body.classList.add('uiskin')};im.src=p}})();

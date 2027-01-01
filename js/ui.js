@@ -134,3 +134,9 @@ let BGM;const bgmOn=()=>S.settings.music!==false;
 function bgmStart(){if(!bgmOn())return;try{if(!BGM){BGM=new Audio(A('assets/audio/meadow.mp3'));BGM.loop=true;BGM.volume=.28}BGM.play().catch(()=>{})}catch(e){}}
 function bgmStop(){try{BGM&&BGM.pause()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.hidden?bgmStop():(window.__bgmGo&&bgmStart())});
+/* 자동재생: 먼저 시도하고, 브라우저가 막으면 첫 터치에서 시작 */
+window.__bgmGo=1;
+(()=>{let tried=false;const go=()=>{if(BGM&&!BGM.paused)return;bgmStart()};
+  window.addEventListener('load',()=>setTimeout(go,50));
+  const first=()=>{if(!tried){tried=true;go()}};
+  ['pointerdown','touchend','keydown','click'].forEach(e=>document.addEventListener(e,()=>{if(!BGM||BGM.paused)go()},{passive:true}));})();
