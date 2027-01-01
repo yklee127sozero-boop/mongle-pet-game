@@ -5,11 +5,11 @@ function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
   $('#coins').textContent='🪙 '+S.coins;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
-  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'));
+  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
-  main().scrollTop=0;({home,eggs,study,battle,dex,settings,maze,hunt,world})[screen](arg);
+  main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore'}[screen];
+  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -35,6 +35,7 @@ function home(){
    <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
    <button class="btn b2" data-go="hunt">🎯 Shop</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
    <button class="btn" data-go="world" style="margin:8px 0">🗺️ Explore the World!</button>
+   <button class="btn b2" data-go="together" style="margin-bottom:8px">👨‍👦 Play with Dad!</button>
    <div class="card"><div class="h2">My Monsters</div><div class="row" id="team" style="flex-wrap:wrap"></div></div>`;
   const mon=monsterEl(p.line,p.stage,190);mon.onclick=()=>{Speech.speak(L.names[p.stage-1]);toast('🔊 '+L.names[p.stage-1])};$('#pm').appendChild(mon);
   S.pets.forEach((q,i)=>{const b=h(`<button class="tile" style="padding:6px;${i===S.active?'outline:3px solid #ff8fb3':''}"></button>`);

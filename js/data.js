@@ -64,6 +64,14 @@ const WORLDS=[
  {id:'game',stat:'atk',name:'Engmon Words',icon:'🎮',items:[
   {w:'attack',e:'⚔️',ko:'공격'},{w:'catch',e:'🎯',ko:'잡다'},{w:'ball',e:'🔴',ko:'공'},{w:'shop',e:'🏪',ko:'상점'},{w:'map',e:'🗺️',ko:'지도'},
   {w:'win',e:'🏆',ko:'이기다'},{w:'hatch',e:'🐣',ko:'부화하다'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'}]},
+ {id:'life',stat:'spd',name:'Real Life',icon:'🗽',items:[
+  {s:'Hi! How are you?',e:'👋',ko:'안녕! 잘 지내?'},{s:'I am fine, thank you.',e:'😊',ko:'잘 지내요, 고마워요'},
+  {s:'What is your name?',e:'🏷️',ko:'이름이 뭐예요?'},{s:'Can I have water, please?',e:'💧',ko:'물 주세요'},
+  {s:'I want a hamburger, please.',e:'🍔',ko:'햄버거 주세요'},{s:'Thank you!',e:'🙏',ko:'고마워요!'},
+  {s:'You are welcome.',e:'🤗',ko:'천만에요'},{s:'Excuse me.',e:'🙋',ko:'실례합니다'},
+  {s:'I am sorry.',e:'😢',ko:'미안해요'},{s:'I need help.',e:'🆘',ko:'도와주세요'},
+  {s:'Can I go to the bathroom?',e:'🚻',ko:'화장실 가도 돼요?'},{s:'Let us play!',e:'⚽',ko:'같이 놀자!'},
+  {s:'I am hungry.',e:'🤤',ko:'배고파요'},{s:'I do not understand.',e:'❓',ko:'이해 못 했어요'}]},
  {id:'talk',stat:'atk',name:'Talk Tower',icon:'💬',items:[
   {s:'I see a cat.',e:'👀🐱',ko:'나는 고양이를 봐요'},{s:'I like red.',e:'❤️🔴',ko:'나는 빨강이 좋아요'},
   {s:'I have an apple.',e:'🙋🍎',ko:'나는 사과가 있어요'},{s:'It is a dog.',e:'🐶',ko:'그건 강아지예요'},

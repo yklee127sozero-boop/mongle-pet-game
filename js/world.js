@@ -91,7 +91,7 @@ function world(){
     encBack='world';encounter(M.bio[W.y][W.x])}
   // 렌더링
   function draw(now){
-    const w=cv.width,hgt=cv.height,T=WT*dpr*(Math.min(w,hgt*.8)/(9*WT*dpr)>0?1:1);
+    const w=cv.width,hgt=cv.height,T=WT*dpr*(w/dpr>640?1.4:1);
     const px=(from[0]+(W.x-from[0])*Math.min(1,stepT))*1,py=(from[1]+(W.y-from[1])*Math.min(1,stepT))*1;
     const ox=px*T+T/2-w/2,oy=py*T+T/2-hgt/2;cx.clearRect(0,0,w,hgt);cx.textAlign='center';cx.textBaseline='middle';
     const x0=Math.max(0,Math.floor(ox/T)),x1=Math.min(WSIZE-1,Math.ceil((ox+w)/T)),y0=Math.max(0,Math.floor(oy/T)),y1=Math.min(WSIZE-1,Math.ceil((oy+hgt)/T));
