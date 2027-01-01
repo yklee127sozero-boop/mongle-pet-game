@@ -1,9 +1,10 @@
 /* 화면 구성과 게임 로직 */
+let COINIMG=false;
 let screen='title',busy=false,encBack='hunt';
 const main=()=>$('#main');
 function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
-  $('#coins').textContent='🪙 '+S.coins;
+  $('#coins').innerHTML=(COINIMG?'<img class="coinimg" src="assets/ui/coin.png" alt="">':'🪙')+' '+S.coins;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
   $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
@@ -82,7 +83,7 @@ function titleScreen(){
   const hero=new Image();hero.className='ttl-hero';hero.style.height=Math.round(px*1.15)+'px';hero.src='assets/world/hero_boy_down_2.png';hero.onerror=()=>hero.remove();
   const slots=[base[1],base[0],null,base[2]];
   slots.forEach(q=>{if(!q&&!slots.includes(undefined)){cast.appendChild(hero);return}if(q)cast.appendChild(monsterEl(q.line,q.stage,px))});
-  $('#tp').onclick=()=>{beep('evo');go(have?'home':'starter')};
+  $('#tp').onclick=()=>{beep('evo');window.__bgmGo=1;bgmStart();go(have?'home':'starter')};
 }
 
 /* ---------- 💎 처음 시작: 젬을 골라서 나만의 잉몬 만들기 ---------- */
@@ -187,11 +188,12 @@ function settings(){
   m.innerHTML=`<div class="card"><div class="h2">Parent zone</div>
    <div class="row"><span class="sp">🇰🇷 Show Korean hints</span><button class="btn g" id="t1" style="width:auto;margin:0;padding:8px 16px">${st.ko?'On':'Off'}</button></div>
    <div class="row" style="margin-top:8px"><span class="sp">🎤 Speech recognition ${Speech.supported?'':'(not supported here)'}</span><button class="btn g" id="t2" style="width:auto;margin:0;padding:8px 16px">${st.speech&&Speech.supported?'On':'Off'}</button></div>
+   <div class="row" style="margin-top:8px"><span class="sp">🎵 Music</span><button class="btn g" id="t5" style="width:auto;margin:0;padding:8px 16px">${st.music!==false?'On':'Off'}</button></div>
    <div class="row" style="margin-top:8px"><span class="sp">🔊 Sound effects</span><button class="btn g" id="t3" style="width:auto;margin:0;padding:8px 16px">${st.sound?'On':'Off'}</button></div>
    <div class="row" style="margin-top:8px"><span class="sp">👆 Tap text to hear · hold to see Korean</span><button class="btn g" id="t4" style="width:auto;margin:0;padding:8px 16px">${st.read!==false?'On':'Off'}</button></div></div>
    <div class="card"><div class="h2">Progress</div><p>Words read correctly: <b>${known}</b> / ${ALL_WORDS.length}<br>Monsters: <b>${S.pets.length}</b> · Dex: <b>${Object.values(S.dex).filter(Boolean).length}</b> / ${LINES.length} lines</p></div>
    <button class="btn g" id="rs">Reset all data</button>`;
-  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};$('#t4').onclick=()=>{st.read=st.read===false;save();settings()};
+  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t5').onclick=()=>{st.music=st.music===false;save();st.music===false?bgmStop():bgmStart();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};$('#t4').onclick=()=>{st.read=st.read===false;save();settings()};
   let sure=false;$('#rs').onclick=()=>{if(!sure){sure=true;$('#rs').textContent='Tap again to erase everything';return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();go('home')};
 }
 
@@ -321,3 +323,11 @@ render();
 
 /* '옆으로 돌려 주세요' 화면 그림 (있으면 이모지 대신 표시) */
 (function(){const i=document.querySelector('#rot .rimg');if(!i)return;i.onload=()=>{i.style.display='block';const p=document.querySelector('#rot .ph');if(p)p.style.display='none'};i.onerror=()=>{i.remove()};i.src='assets/title/rotate.png'})();
+
+/* 메뉴바 아이콘 그림 (assets/ui/nav_*.png 가 있으면 이모지 대신 사용) */
+const NAVIMG={home:'home',study:'study',battle:'battle',eggs:'gems',box:'monsters',dex:'dex',settings:'setup'};
+(function(){
+  document.querySelectorAll('#nav button').forEach(b=>{const n=NAVIMG[b.dataset.go],i=b.querySelector('i');if(!n||!i)return;
+    const im=new Image();im.onload=()=>{i.innerHTML='';im.className='navimg';im.alt='';i.appendChild(im)};im.src='assets/ui/nav_'+n+'.png'});
+  const c=new Image();c.onload=()=>{COINIMG=true;try{render()}catch(e){}};c.src='assets/ui/coin.png';
+})();

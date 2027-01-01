@@ -106,3 +106,9 @@ function narrate(t){if(S.settings.read===false)return;const c=uiClean(t);if(c.le
     const el=e.target.closest(SEL);if(!el||el.closest('#layer #ca'))return;const c=uiClean(el.textContent);
     if(c.length>1&&/[A-Za-z]/.test(c)){Speech.speak(c);const k=uiKo(el.textContent);if(k)toast('🔊 '+c+' — '+k)}},true);
 })();
+
+/* 배경음악 */
+let BGM;const bgmOn=()=>S.settings.music!==false;
+function bgmStart(){if(!bgmOn())return;try{if(!BGM){BGM=new Audio(A('assets/audio/meadow.mp3'));BGM.loop=true;BGM.volume=.28}BGM.play().catch(()=>{})}catch(e){}}
+function bgmStop(){try{BGM&&BGM.pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{document.hidden?bgmStop():(window.__bgmGo&&bgmStart())});

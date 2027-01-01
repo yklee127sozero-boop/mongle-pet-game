@@ -22,6 +22,15 @@ def cutout(rgb):
     al=np.where(fg,np.clip(d/2.0,0,1)*255,0);return np.dstack([rgb,al]).astype(np.uint8)
 for p in sys.argv[1:]:
     key=os.path.splitext(os.path.basename(p))[0]
+    if key in('ui_nav','ui_kit'):   # 메뉴 아이콘 8개 / 버튼·패널 6개 (흰 배경 -> 투명, 여백 없이 잘라 저장)
+        ud=os.path.join(root,'assets/ui');os.makedirs(ud,exist_ok=True);src=Image.open(p).convert('RGBA');bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src);rgb=bg.convert('RGB')
+        cols,rows,nm=(4,2,['nav_home','nav_study','nav_battle','nav_gems','nav_monsters','nav_dex','nav_setup','coin']) if key=='ui_nav' else (3,2,['btn_pink','btn_blue','btn_gray','panel','popup','btn_green'])
+        W,H=rgb.size;cw,ch=W//cols,H//rows
+        for i,n in enumerate(nm):
+            c=rgb.crop(((i%cols)*cw,(i//cols)*ch,(i%cols+1)*cw,(i//cols+1)*ch));im=Image.fromarray(cutout(np.array(c)));bb=im.getbbox()
+            if bb:im=im.crop(bb)
+            im.thumbnail((160,160) if key=='ui_nav' else (640,640),Image.LANCZOS);im.save(os.path.join(ud,n+'.png'),optimize=True)
+        print('OK',key);continue
     if key=='rotate':   # 돌려 주세요 화면 그림 (투명 배경)
         td=os.path.join(root,'assets/title');os.makedirs(td,exist_ok=True);src=Image.open(p).convert('RGBA');bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src)
         im=Image.fromarray(cutout(np.array(bg.convert('RGB'))));im=im.crop(im.getbbox());im.thumbnail((800,800),Image.LANCZOS);im.save(os.path.join(td,'rotate.png'),optimize=True);print('OK rotate');continue
