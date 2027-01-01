@@ -88,15 +88,15 @@ function runChallenge(item){return new Promise(resolve=>{
   const layer=$('#layer');layer.className='on';
   const target=item.s||item.w;let wrong=0,mode='speak';
   layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div id="ca"></div></div>`;
-  const msg=t=>{const m=$('#cm');if(m)m.textContent=t};
-  const showWord=()=>{$('#cw').textContent=mode==='speak'?target:'❓'};
-  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeLayer();resolve({wrong,mode})},800)}
+  const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
+  const showWord=()=>{$('#cw',layer).textContent=mode==='speak'?target:'❓'};
+  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeLayer();resolve({wrong,mode})},800)}
   const sheetEl=layer.firstChild;let lid=0;
   async function autoListen(){
     if(!Speech.supported||!S.settings.speech||fin)return;const my=++lid;
     for(let n=0;n<4;n++){
       if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
-      const ls=$('#ls');if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');
+      const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');
       const r=await Speech.listen(6000);
       if(ls)ls.classList.remove('on');
       if(fin||my!==lid||layer.firstChild!==sheetEl)return;
@@ -107,18 +107,18 @@ function runChallenge(item){return new Promise(resolve=>{
     msg('Tap ✅ when you are done!');
   }
   function draw(){
-    showWord();const ca=$('#ca');
+    showWord();const ca=$('#ca',layer);
     if(mode==='speak'){
       ca.innerHTML='<div class="listen" id="ls">🎤</div><button class="btn g" id="bl" style="font-size:14px;padding:8px">🔊 Listen again</button><button class="btn gr" id="bm" style="font-size:14px;padding:8px">✅ I said it!</button>';
-      $('#bl').onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
-      $('#bm').onclick=()=>finish();
+      $('#bl',layer).onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
+      $('#bm',layer).onclick=()=>finish();
     }else{
       const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
       ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><div class="opts" id="op"></div>';
-      $('#bl').onclick=()=>Speech.speak(target);
+      $('#bl',layer).onclick=()=>Speech.speak(target);
       opts.forEach(o=>{const t=o.s||o.w,b=h(`<button class="opt">${t}</button>`);
-        b.onclick=()=>{if(o===item){b.classList.add('good');finish()}else{b.classList.add('bad');wrong++;beep('bad');msg('Try again!')}};$('#op').appendChild(b)});
+        b.onclick=()=>{if(o===item){b.classList.add('good');finish()}else{b.classList.add('bad');wrong++;beep('bad');msg('Try again!')}};$('#op',layer).appendChild(b)});
     }
   }
   draw();Speech.speak(target,.8,()=>autoListen());
