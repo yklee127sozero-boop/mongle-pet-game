@@ -114,8 +114,8 @@ async function runBattle(p){
     const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
     const r=await runChallenge(item);
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
-      const dmg=(sentence?3:1)+(adv?1:0);eHP-=dmg;pm.classList.add('atk');await sleep(300);em.classList.add('hit');beep('win');bm(`Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
-    }else{pHP--;pm.classList.add('hit');beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
+      const dmg=(sentence?3:1)+(adv?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep('win');bm(`Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
+    }else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
     hud();await reward(p,item.s?6:2,r.mode);
     if(eHP<=0||pHP<=0)return done();btn.disabled=false};
   });

@@ -11,13 +11,29 @@ let AC;function beep(k){if(!S.settings.sound)return;try{AC=AC||new (window.Audio
   let t=AC.currentTime;for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
 
 /* 몬스터 (이미지가 있으면 사용, 없으면 임시 그림) */
-const imgOK={};
+const imgOK={},framesOK={};
+/* 프레임 애니메이션: assets/frames/{line}_s{n}_{1..6}.png 가 있으면 자동으로 재생 (대기 4 + 공격 2) */
+function attachFrames(d,im,key){
+  if(framesOK[key]===false)return;const srcs=[1,2,3,4,5,6].map(n=>`assets/frames/${key}_${n}.png`);
+  const t=new Image();t.onerror=()=>{framesOK[key]=false};
+  t.onload=()=>{framesOK[key]=true;srcs.slice(1).forEach(s=>{new Image().src=s});
+    let k=0,lock=0;const seq=[0,1,2,1];
+    const iv=setInterval(()=>{if(!d.isConnected){if(d._seen){clearInterval(iv)}return}d._seen=1;if(lock)return;
+      if(Math.random()<.07){im.src=srcs[3];lock=1;setTimeout(()=>lock=0,140);return}k=(k+1)%4;im.src=srcs[seq[k]]},240);
+    d.play=kind=>{if(kind==='atk'){lock=1;im.src=srcs[4];setTimeout(()=>{im.src=srcs[5]},150);setTimeout(()=>lock=0,400)}
+      else if(kind==='hit'){lock=1;im.src=srcs[3];setTimeout(()=>lock=0,450)}}};
+  t.src=srcs[0]}
+/* 이펙트 도우미 (fx.js 필요) */
+function fxPos(n){const q=n.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]}
+function fxShoot(a,b,el,cb){if(typeof FX==='undefined'){cb&&cb();return}const A=fxPos(a),B=fxPos(b);FX.shoot(el,A[0]+20,A[1]-10,B[0],B[1],cb,.3)}
+function fxHit(n,big){if(typeof FX==='undefined')return;const p=fxPos(n);FX.hit(p[0],p[1],big)}
+function fxAt(n,name){if(typeof FX==='undefined')return;const p=fxPos(n);FX[name]&&FX[name](p[0],p[1])}
 function monsterEl(lineId,stage,px,opts){
   opts=opts||{};const L=lineOf(lineId),el=ELEMENTS[L.el],d=document.createElement('div');
   d.className='mon'+(opts.sil?' sil':'');d.style.setProperty('--px',px+'px');d.style.setProperty('--ec',el.color);
   const ph=()=>{d.innerHTML=`<div class="ph s${stage}"><span class="el">${el.icon}</span><i class="ey l"></i><i class="ey r"></i><i class="mo"></i></div>`};
   const path=`assets/monsters/${lineId}_s${stage}.png`;
-  if(imgOK[path]===false)ph();else{const im=new Image();im.alt=L.names[stage-1];im.src=path;im.onerror=()=>{imgOK[path]=false;ph()};im.onload=()=>{imgOK[path]=true};d.appendChild(im)}
+  if(imgOK[path]===false)ph();else{const im=new Image();im.alt=L.names[stage-1];im.src=path;im.onerror=()=>{imgOK[path]=false;ph()};im.onload=()=>{imgOK[path]=true};d.appendChild(im);if(!opts.sil)attachFrames(d,im,lineId+'_s'+stage)}
   return d}
 function eggEl(el,rarity,px,wob){
   const e=ELEMENTS[el],d=document.createElement('div');d.className='egg '+rarity+(wob?' wob':'');d.style.setProperty('--px',px+'px');d.style.setProperty('--ec',e.color);
