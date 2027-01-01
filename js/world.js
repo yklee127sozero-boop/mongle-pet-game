@@ -42,7 +42,8 @@ function wState(){if(!S.world)S.world={x:WC,y:WC+2,day:wDay(),opened:[],steps:0}
   if(S.world.day!==wDay()){S.world.day=wDay();S.world.opened=[]}     // 상자는 매일 새로 채워져요
   return S.world}
 
-let WLOOP=0;
+let WLOOP=0;const WIMG={};
+function wimg(n){let e=WIMG[n];if(e===undefined){e=WIMG[n]={im:new Image(),ok:false};e.im.onload=()=>{e.ok=true};e.im.onerror=()=>{e.ok=null};e.im.src='assets/world/'+n+'.png'}return e.ok?e.im:null}
 function world(){
   if(!WMAP)WMAP=buildWorld();const M=WMAP,W=wState(),m=main();
   m.innerHTML=`<div class="card" style="padding:8px"><div class="row" style="margin-bottom:6px"><b id="wb"></b><span class="sp"></span><span id="wbl"></span></div>
@@ -53,7 +54,7 @@ function world(){
    <small>🎁 Open chests to win balls! Walk in tall grass to meet wild monsters.</small></div>`;
   const cv=$('#wc'),cx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
   function fit(){const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}fit();
-  const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let held=null,stepT=0,from=[W.x,W.y],moving=false,face=1;
+  const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let held=null,stepT=0,from=[W.x,W.y],moving=false,face=1,fdir='down';
   const press=(d,on)=>{if(on)held=d;else if(held===d)held=null};
   m.querySelectorAll('#dp button').forEach(b=>{const d=b.dataset.d;
     b.onpointerdown=e=>{e.preventDefault();press(d,true);b.setPointerCapture&&b.setPointerCapture(e.pointerId)};
@@ -96,27 +97,35 @@ function world(){
     const x0=Math.max(0,Math.floor(ox/T)),x1=Math.min(WSIZE-1,Math.ceil((ox+w)/T)),y0=Math.max(0,Math.floor(oy/T)),y1=Math.min(WSIZE-1,Math.ceil((oy+hgt)/T));
     const op=opened();
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-      const b=M.bio[y][x],k=M.t[y][x],X=x*T-ox,Y=y*T-oy;
-      const plaza=Math.hypot(x-WC,y-WC)<7;cx.fillStyle=plaza?'#bfe8a4':BIO[b].g;cx.fillRect(X,Y,T+1,T+1);if((x+y)%2){cx.fillStyle='rgba(0,0,0,.045)';cx.fillRect(X,Y,T+1,T+1)}cx.fillStyle='#000';
-      if(k===TILE.PATH){cx.fillStyle='#e8d5b0';cx.fillRect(X,Y,T+1,T+1);cx.fillStyle='#dcc69a';cx.fillRect(X+T*.3,Y+T*.3,T*.12,T*.12);cx.fillStyle='#000'}
-      if(k===TILE.TALL){cx.fillStyle='rgba(40,140,60,.38)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.fillStyle='#000';cx.font=`${T*.6}px serif`;cx.fillText('🌿',X+T/2,Y+T/2+1)}
-      else if(k===TILE.BLOCK||M.deco[y][x]){cx.font=`${T*.78}px serif`;cx.fillText(M.deco[y][x],X+T/2,Y+T/2+2)}
-      if(k===TILE.CHEST){cx.font=`${T*.7}px serif`;cx.globalAlpha=op.has(y*WSIZE+x)?.3:1;cx.fillText(op.has(y*WSIZE+x)?'📭':'🎁',X+T/2,Y+T/2+2+(op.has(y*WSIZE+x)?0:Math.sin(now/260+x)*2));cx.globalAlpha=1}
-      if(k===TILE.SHOP||k===TILE.HOUSE){cx.font=`${T*.95}px serif`;cx.fillText(k===TILE.SHOP?'🏪':'🏠',X+T/2,Y+T/2)}}
+      const b=M.bio[y][x],k=M.t[y][x],X=x*T-ox,Y=y*T-oy,plaza=Math.hypot(x-WC,y-WC)<7;
+      const gI=wimg(plaza?'plaza':b+'_ground'+((x+y)%2+1));
+      if(gI)cx.drawImage(gI,X,Y,T+1,T+1);
+      else{cx.fillStyle=plaza?'#bfe8a4':BIO[b].g;cx.fillRect(X,Y,T+1,T+1);if((x+y)%2){cx.fillStyle='rgba(0,0,0,.045)';cx.fillRect(X,Y,T+1,T+1)}cx.fillStyle='#000'}
+      if(k===TILE.PATH){const pI=wimg('path');if(pI)cx.drawImage(pI,X,Y,T+1,T+1);else{cx.fillStyle='#e8d5b0';cx.fillRect(X,Y,T+1,T+1);cx.fillStyle='#dcc69a';cx.fillRect(X+T*.3,Y+T*.3,T*.12,T*.12);cx.fillStyle='#000'}}
+      if(k===TILE.TALL){const tI=wimg(b+'_tall');if(tI)cx.drawImage(tI,X,Y,T+1,T+1);else{cx.fillStyle='rgba(40,140,60,.38)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.fillStyle='#000';cx.font=`${T*.6}px serif`;cx.fillText('🌿',X+T/2,Y+T/2+1)}}
+      else if(k===TILE.BLOCK||M.deco[y][x]){
+        const isB=k===TILE.BLOCK,nm=isB?b+'_block'+(((x*7+y*3)%2)+1):b+'_deco',oI=wimg(nm);
+        if(oI){const s=isB?T*1.08:T*.6;cx.drawImage(oI,X+(T-s)/2,Y+T-s+(isB?T*.04:-T*.1),s,s)}
+        else{cx.font=`${T*.78}px serif`;cx.fillText(M.deco[y][x],X+T/2,Y+T/2+2)}}
+      if(k===TILE.CHEST){const o=op.has(y*WSIZE+x),cI=wimg(o?'chest_open':'chest'),bob=o?0:Math.sin(now/260+x)*2;
+        if(cI)cx.drawImage(cI,X+T*.1,Y+T*.1+bob,T*.8,T*.8);else{cx.font=`${T*.7}px serif`;cx.globalAlpha=o?.3:1;cx.fillText(o?'📭':'🎁',X+T/2,Y+T/2+2+bob);cx.globalAlpha=1}}
+      if(k===TILE.SHOP||k===TILE.HOUSE){const bI=wimg(k===TILE.SHOP?'shop':'house');if(bI)cx.drawImage(bI,X-T*.1,Y-T*.1,T*1.2,T*1.2);else{cx.font=`${T*.95}px serif`;cx.fillText(k===TILE.SHOP?'🏪':'🏠',X+T/2,Y+T/2)}}}
     // 동행 몬스터 → 주인공
     const tr=trail.length>1?trail[trail.length-2]:[W.x,W.y];
     const sc=T*1.05;
     const same=tr[0]===W.x&&tr[1]===W.y&&!moving,shx=same?-T*.55:0;
     if(pet&&petImg.complete&&petImg.naturalWidth){const bob=Math.sin(now/180)*T*.04;cx.drawImage(petImg,tr[0]*T-ox+T/2-sc/2+shx,tr[1]*T-oy+T-sc*.98+bob,sc,sc)}
     else if(pet){cx.font=`${T*.7}px serif`;cx.fillText(ELEMENTS[pl.el].icon,tr[0]*T-ox+T/2+shx,tr[1]*T-oy+T/2)}
-    cx.fillStyle='#000';cx.font=`${T*.9}px serif`;cx.save();cx.translate(px*T-ox+T/2,py*T-oy+T/2-(moving?Math.abs(Math.sin(stepT*Math.PI))*T*.12:0));cx.scale(face,1);cx.fillText('🧒',0,0);cx.restore();
+    cx.fillStyle='#000';const hk=wimg('hero_boy_down_1')?'boy':wimg('hero_girl_down_1')?'girl':null;
+    if(hk){const fr=moving?(stepT<.5?2:3):1,hI=wimg(`hero_${hk}_${fdir}_${fr}`)||wimg(`hero_${hk}_${fdir}_1`);if(hI){const hs=T*1.25;cx.drawImage(hI,px*T-ox+T/2-hs/2,py*T-oy+T-hs*.95,hs,hs)}}
+    else{cx.font=`${T*.9}px serif`;cx.save();cx.translate(px*T-ox+T/2,py*T-oy+T/2-(moving?Math.abs(Math.sin(stepT*Math.PI))*T*.12:0));cx.scale(face,1);cx.fillText('🧒',0,0);cx.restore()}
     cx.fillStyle='#000'}
   let last=performance.now();
   (function loop(now){
     if(screen!=='world'||!cv.isConnected){removeEventListener('keydown',key);removeEventListener('keyup',key);return}
     WLOOP=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
     if(moving){stepT+=dt/.16;if(stepT>=1){stepT=1;moving=false;from=[W.x,W.y];arrive()}}
-    else if(held&&!busy&&!$('#layer').className){const d=DIR[held],nx=W.x+d[0],ny=W.y+d[1];if(d[0])face=d[0]<0?-1:1;
+    else if(held&&!busy&&!$('#layer').className){const d=DIR[held],nx=W.x+d[0],ny=W.y+d[1];if(d[0])face=d[0]<0?-1:1;fdir=held;
       if(!solid(nx,ny)){from=[W.x,W.y];W.x=nx;W.y=ny;stepT=0;moving=true;trail.push([from[0],from[1]]);if(trail.length>3)trail.shift()}}
     draw(now)})(performance.now());
 }

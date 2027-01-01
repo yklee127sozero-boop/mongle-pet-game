@@ -41,7 +41,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#fff6ec;border-radius:10px;pa
 </style>
 <div class="wrap">
   <h1>🥚 GPT 이미지 요청 모음</h1>
-  <p class="sub">게임에 필요한 PNG <b>288장</b> · 요청 <b>132건</b> (몬스터 24 + 시트/배경/이펙트 12 + 애니메이션 96)</p>
+  <p class="sub">게임에 필요한 PNG <b>366장</b> · 요청 <b>143건</b> (몬스터 24 + 시트/배경/이펙트/월드 23 + 애니메이션 96)</p>
 
   <div class="card">
     <h2>① 먼저 딱 한 번: 스타일 고정 프롬프트</h2>
@@ -64,7 +64,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#fff6ec;border-radius:10px;pa
   <div class="card" style="background:#fff0f5">
     <h2>⚡ 한 번에 복붙</h2>
     <p>버튼 하나로 <b>스타일 + 요청 전부</b>를 복사해요. GPT에 붙여넣으면 "READY"라고 답하고, 그다음부터는 <b>next</b>만 치면 한 장씩 차례로 그려 줘요.</p>
-    <div class="row"><button class="btn" id="all1">📋 1단계 전부 (36건)</button><button class="btn s" id="all2">몬스터 24건만</button><button class="btn s" id="all3">시트·배경·이펙트 12건만</button></div>
+    <div class="row"><button class="btn" id="all1">📋 1단계 전부 (47건)</button><button class="btn s" id="all2">몬스터 24건만</button><button class="btn s" id="all3">시트·배경·이펙트·월드 23건만</button></div>
   </div>
   <div class="prog"><span id="pt">0 / 96 완료</span><div class="bar"><i id="pb"></i></div></div>
   <div id="list"></div>
@@ -266,8 +266,46 @@ Row 4: capture ring: a red-white ball of light shrinking with sparkling stars an
  {id:'bg_maze',title:'🧭 배경: 미로',file:'bg_maze.png',count:1,cells:'bg_maze',tall:1,
   prompt:`Make a vertical phone-screen background, aspect ratio 9:16. A cute garden hedge-maze world seen from above: soft green grass with subtle pattern, tiny flowers and stepping stones around the edges, very low contrast in the center so a maze drawn on top stays clear. No characters, no text.`}
 ];
-const OV=[['몬스터 (24계열 × 4단계)',96,'monsters/{id}_s1~s4.png'],['알 (8속성)',8,'eggs/egg_{속성}.png'],['속성 아이콘',8,'icons/el_{속성}.png'],['월드 아이콘',7,'icons/w_{월드}.png'],['UI 아이콘',12,'icons/{이름}.png'],['포획 볼 (3종)',3,'icons/ball_{색}.png'],['미로 타일 (6종)',6,'maze/maze_{이름}.png'],['배경 (9:16)',4,'bg/bg_{화면}.png'],['이펙트 시트',48,'fx/ (시트 2장)'],['애니메이션 시트 (캐릭터당)',96,'frames/{id}_s{n}_1~6.png']];
-$('ov').innerHTML='<tr style="text-align:left"><th>종류</th><th>장</th><th>저장 위치</th></tr>'+OV.map(r=>`<tr><td style="padding:3px 0">${r[0]}</td><td><b>${r[1]}</b></td><td><code>${r[2]}</code></td></tr>`).join('')+'<tr><td colspan="3" style="padding-top:6px"><b>합계 288장</b></td></tr>';
+const OV=[['몬스터 (24계열 × 4단계)',96,'monsters/{id}_s1~s4.png'],['알 (8속성)',8,'eggs/egg_{속성}.png'],['속성 아이콘',8,'icons/el_{속성}.png'],['월드 아이콘',7,'icons/w_{월드}.png'],['UI 아이콘',12,'icons/{이름}.png'],['포획 볼 (3종)',3,'icons/ball_{색}.png'],['미로 타일 (6종)',6,'maze/maze_{이름}.png'],['배경 (9:16)',4,'bg/bg_{화면}.png'],['이펙트 시트',48,'fx/ (시트 2장)'],['애니메이션 시트 (캐릭터당)',96,'frames/{id}_s{n}_1~6.png'],['월드 타일·물건 (8구역+마을)',54,'world/{구역}_{이름}.png'],['주인공 걷기 (2종)',24,'world/hero_{boy|girl}_{방향}_{1~3}.png']];
+// ---- 월드 맵 에셋 ----
+const WB={
+ fire:{n:'Fire Land',g:'scorched warm-orange rocky ground with thin glowing lava cracks',t:'tall dry ember-grass tufts with little orange flames on the tips',b1:'a small cute volcano',b2:'a dark lava boulder with glowing cracks',d:'a tiny ember flower'},
+ sun:{n:'Sun Desert',g:'golden sand with soft dune ripples',t:'tall golden grass with sun-yellow flowers',b1:'a palm tree',b2:'a sandstone rock',d:'a little sunflower'},
+ electric:{n:'Spark Hills',g:'yellow-green hilly ground with tiny glowing yellow crystal flecks',t:'tall spiky grass with little yellow sparks',b1:'a rocky mountain peak with a lightning mark',b2:'a big yellow crystal cluster',d:'a small spark crystal'},
+ wind:{n:'Windy Peaks',g:'pale mint plateau grass with soft swirl patterns',t:'tall feathery grass bending in the wind with tiny white fluff',b1:'a tall pine tree with a windswept look',b2:'a pointed grey mountain rock with a little cloud',d:'a small drifting leaf swirl'},
+ nature:{n:'Green Forest',g:'lush bright green grass with tiny clovers',t:'tall deep-green grass with little pink flowers',b1:'a round leafy tree',b2:'a tall pine tree',d:'a pink flower cluster'},
+ water:{n:'Blue Lake',g:'soft sandy-blue lakeside ground with gentle ripple marks',t:'tall blue-green reeds with water drops',b1:'a blue water pond tile with ripples (blocks walking)',b2:'a little palm tree',d:'a pretty seashell'},
+ moon:{n:'Moon Woods',g:'dreamy lavender ground with tiny glowing star specks',t:'tall violet grass with little glowing dots',b1:'a twisted purple tree with crescent moons',b2:'a lavender moonstone rock',d:'a glowing mushroom'},
+ earth:{n:'Rocky Valley',g:'warm brown pebbly dirt ground with small cracks',t:'tall dry tan grass with pebbles',b1:'a big brown boulder',b2:'a cute round cactus',d:'a small orange crystal'}
+};
+function wbPrompt(k){const w=WB[k];return `Make ONE image for a kids' monster game world map: the "${w.n}" area set. A grid of 3 columns x 2 rows, equal square cells, each cell fully used, no borders between cells, no text, no numbers.
+${SHEET_STYLE_W}
+Cell 1 (top-left): GROUND TILE A: ${w.g}. Top-down view, fills the whole cell edge to edge, SEAMLESS so it repeats with no visible edges.
+Cell 2 (top-middle): GROUND TILE B: a slight variation of tile A (same colors), also fully seamless and matching A at the edges.
+Cell 3 (top-right): TALL GRASS TILE: same ground as A but covered with ${w.t}, fills the whole cell edge to edge, seamless, clearly different from A so a child sees it as "monster grass".
+Cell 4 (bottom-left): OBJECT on pure white background: ${w.b1}, cute, front-facing, centered, about 85% of the cell.
+Cell 5 (bottom-middle): OBJECT on pure white background: ${w.b2}, cute, centered, about 85% of the cell.
+Cell 6 (bottom-right): SMALL DECORATION on pure white background: ${w.d}, centered, about 45% of the cell.`}
+const SHEET_STYLE_W='Style: clean 2D cartoon, thick smooth dark outlines on objects, soft cel shading, bright friendly colors, cute for kids, matching the rest of the game.';
+const WCOMMON=`Make ONE image for a kids' monster game world map: the town set. A grid of 3 columns x 2 rows, equal square cells, no borders, no text, no numbers. ${SHEET_STYLE_W}
+Cell 1: PATH TILE: warm sandy dirt road, top-down, fills the whole cell edge to edge, SEAMLESS.
+Cell 2: TOWN SQUARE TILE: soft light-green grass with tiny flowers, top-down, fills the whole cell, SEAMLESS.
+Cell 3: a cute SHOP building (blue and white awning, a sign with a little ball icon), front view, pure white background, centered, about 90% of the cell.
+Cell 4: a cute small HOUSE with a red roof and a door, front view, pure white background, centered, about 90% of the cell.
+Cell 5: a closed wooden TREASURE CHEST with a gold ribbon and a little sparkle, front view, pure white background, centered, about 70% of the cell.
+Cell 6: the same chest OPEN and empty, pure white background, centered, about 70% of the cell.`;
+function heroPrompt(g){return `Make ONE image: a walking sprite sheet of an original cute child hero (${g==='boy'?'a boy with short brown hair, yellow t-shirt, blue shorts, a small red backpack':'a girl with two pink pigtails, mint dress, a small yellow backpack'}) for a kids' monster game, chibi proportions, full body, ${SHEET_STYLE_W}
+A grid of 3 columns x 4 rows, equal square cells, pure white background, no text, no numbers, no borders. The character has the SAME size and the SAME feet line in every cell and stays fully inside its cell.
+Row 1: facing the viewer (walking DOWN): standing, left foot forward, right foot forward.
+Row 2: facing LEFT (side view): standing, left foot forward, right foot forward.
+Row 3: facing RIGHT (side view): standing, left foot forward, right foot forward.
+Row 4: facing away (walking UP, back view): standing, left foot forward, right foot forward.`}
+for(const k in WB)SHEETS.push({id:'world_'+k,title:(EL[k]?EL[k].k+' ':'')+'월드: '+WB[k].n+' (6장)',file:'world_'+k+'.png',count:6,cells:'ground1 / ground2 / tall / block1 / block2 / deco',prompt:wbPrompt(k)});
+SHEETS.push({id:'world_common',title:'🏘️ 월드: 마을·길·상자 (6장)',file:'world_common.png',count:6,cells:'path / plaza / shop / house / chest / chest_open',prompt:WCOMMON});
+SHEETS.push({id:'hero_boy',title:'🧒 주인공 남자아이 걷기 (12컷)',file:'hero_boy.png',count:12,cells:'3열 x 4행 (아래·왼·오른·위 × 3프레임)',prompt:heroPrompt('boy')});
+SHEETS.push({id:'hero_girl',title:'👧 주인공 여자아이 걷기 (12컷)',file:'hero_girl.png',count:12,cells:'3열 x 4행 (아래·왼·오른·위 × 3프레임)',prompt:heroPrompt('girl')});
+
+$('ov').innerHTML='<tr style="text-align:left"><th>종류</th><th>장</th><th>저장 위치</th></tr>'+OV.map(r=>`<tr><td style="padding:3px 0">${r[0]}</td><td><b>${r[1]}</b></td><td><code>${r[2]}</code></td></tr>`).join('')+'<tr><td colspan="3" style="padding-top:6px"><b>합계 366장</b></td></tr>';
 {const h=document.createElement('div');h.className='eh';h.textContent='🧩 시트 · 배경 (몬스터 외 48장)';list.appendChild(h)}
 for(const sh of SHEETS){
   const c=document.createElement('div');c.className='card line';c.style.setProperty('--c','#ff8fb3');
@@ -311,7 +349,7 @@ const P_MON=L.map(l=>({file:l[0]+'_strip.png',text:strip(l)})),P_SH=SHEETS.map(x
 $('all1').onclick=()=>copy(bundle(P_MON.concat(P_SH),'monsters, sheets and backgrounds'));
 $('all2').onclick=()=>copy(bundle(P_MON,'24 monster evolution strips'));
 $('all3').onclick=()=>copy(bundle(P_SH,'sheets and backgrounds'));
-function upd(){let n=0;for(const k in done){if(k.startsWith('sheet_')){const sh=SHEETS.find(x=>'sheet_'+x.id===k);if(sh)n+=sh.count}else n++}$('pt').textContent=n+' / 288 PNG 완료';$('pb').style.width=(n/288*100)+'%'}
+function upd(){let n=0;for(const k in done){if(k.startsWith('sheet_')){const sh=SHEETS.find(x=>'sheet_'+x.id===k);if(sh)n+=sh.count}else n++}$('pt').textContent=n+' / 366 PNG 완료';$('pb').style.width=(n/366*100)+'%'}
 upd();
 </script>
 </body>

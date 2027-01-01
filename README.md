@@ -10,3 +10,7 @@
 1. GPT가 준 6컷 시트를 `{계열}_s{단계}.png`로 저장 (예 `fire1_s1.png`)
 2. `python3 tools/slice_frames.py fire1_s1.png` → `assets/frames/`, `assets/monsters/`에 자동 생성
 3. 게임이 프레임을 감지해서 대기(깜빡임)·공격·피격 애니메이션을 자동 재생해요.
+
+## 월드 그림 넣는 법
+`python3 tools/slice_world.py world_fire.png world_common.png hero_boy.png ...` (요청 목록의 파일명 그대로)
+→ `assets/world/`에 자동 생성. 그림이 없는 칸은 이모지로 대신 보여요.
