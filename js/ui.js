@@ -91,11 +91,26 @@ function runChallenge(item){return new Promise(resolve=>{
   const msg=t=>{const m=$('#cm');if(m)m.textContent=t};
   const showWord=()=>{$('#cw').textContent=mode==='speak'?target:'❓'};
   let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeLayer();resolve({wrong,mode})},800)}
+  const sheetEl=layer.firstChild;let lid=0;
+  async function autoListen(){
+    if(!Speech.supported||!S.settings.speech||fin)return;const my=++lid;
+    for(let n=0;n<4;n++){
+      if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
+      const ls=$('#ls');if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');
+      const r=await Speech.listen(6000);
+      if(ls)ls.classList.remove('on');
+      if(fin||my!==lid||layer.firstChild!==sheetEl)return;
+      if(r.ok&&Speech.match(item,r.alts)){finish();return}
+      if(r.error&&!/no-speech|nospeech|aborted/.test(r.error)){msg('Mic is off — tap ✅ after you read it!');return}
+      wrong++;if(r.ok){beep('bad');msg('Try again!');await sleep(500)}
+    }
+    msg('Tap ✅ when you are done!');
+  }
   function draw(){
     showWord();const ca=$('#ca');
     if(mode==='speak'){
-      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen again</button><button class="btn gr" id="bm">✅ I said it!</button>';
-      $('#bl').onclick=()=>Speech.speak(target);
+      ca.innerHTML='<div class="listen" id="ls">🎤</div><button class="btn g" id="bl" style="font-size:14px;padding:8px">🔊 Listen again</button><button class="btn gr" id="bm" style="font-size:14px;padding:8px">✅ I said it!</button>';
+      $('#bl').onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
       $('#bm').onclick=()=>finish();
     }else{
       const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
@@ -106,7 +121,7 @@ function runChallenge(item){return new Promise(resolve=>{
         b.onclick=()=>{if(o===item){b.classList.add('good');finish()}else{b.classList.add('bad');wrong++;beep('bad');msg('Try again!')}};$('#op').appendChild(b)});
     }
   }
-  Speech.speak(target);draw();
+  draw();Speech.speak(target,.8,()=>autoListen());
 })}
 
 /* ---------- 앱 안 영어 글자 배우기: 탭하면 읽어주고, 꾹 누르면 우리말 뜻 ---------- */

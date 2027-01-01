@@ -6,7 +6,7 @@ function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i]}for(let j=0;j
 const Speech={
   SR:window.SpeechRecognition||window.webkitSpeechRecognition,
   get supported(){return !!this.SR},
-  speak(text,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||.8;speechSynthesis.speak(u)}catch(e){}},
+  speak(text,rate,onend){let d=false;const end=()=>{if(!d){d=true;onend&&onend()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||.8;u.onend=end;u.onerror=end;speechSynthesis.speak(u);if(onend)setTimeout(end,Math.max(2500,text.length*160))}catch(e){end()}},
   listen(ms){return new Promise(res=>{let done=false;try{const r=new this.SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;
     r.onresult=e=>{done=true;res({ok:true,alts:[...e.results[0]].map(a=>a.transcript)})};
     r.onerror=e=>{if(!done){done=true;res({ok:false,error:e.error})}};

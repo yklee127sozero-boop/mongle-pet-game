@@ -239,3 +239,5 @@ body.titleart .ttl-gems,body.titleart .ttl-logo,body.titleart .ttl-cast,body.tit
 body.titleart .ttl{background:url(../assets/title/title_bg.jpg) center 12%/cover no-repeat,#8fd6ff}
 body.titleart .ttl-play{bottom:3%;padding:9px 46px}
 .btn.gr{background:#7fdc4a;box-shadow:0 4px 0 #4aa51f}
+.listen{font-size:34px;margin:4px auto;opacity:.5}.listen.on{opacity:1;animation:pulse .8s infinite}
+.listen.on{animation:lpulse .8s infinite;background:none}@keyframes lpulse{50%{transform:scale(1.2)}}
