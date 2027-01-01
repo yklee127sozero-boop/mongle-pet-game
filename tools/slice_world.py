@@ -22,6 +22,13 @@ def cutout(rgb):
     al=np.where(fg,np.clip(d/2.0,0,1)*255,0);return np.dstack([rgb,al]).astype(np.uint8)
 for p in sys.argv[1:]:
     key=os.path.splitext(os.path.basename(p))[0]
+    if key=='rotate':   # 돌려 주세요 화면 그림 (투명 배경)
+        td=os.path.join(root,'assets/title');os.makedirs(td,exist_ok=True);src=Image.open(p).convert('RGBA');bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src)
+        im=Image.fromarray(cutout(np.array(bg.convert('RGB'))));im=im.crop(im.getbbox());im.thumbnail((800,800),Image.LANCZOS);im.save(os.path.join(td,'rotate.png'),optimize=True);print('OK rotate');continue
+    if key=='app_icon':   # 앱 아이콘: 꽉 찬 정사각형 1장 -> 192/512
+        idr=os.path.join(root,'assets/icons');os.makedirs(idr,exist_ok=True);im=Image.open(p).convert('RGB');w,h=im.size;m=min(w,h);im=im.crop(((w-m)//2,(h-m)//2,(w-m)//2+m,(h-m)//2+m))
+        for n in(192,512):im.resize((n,n),Image.LANCZOS).save(os.path.join(idr,f'icon-{n}.png'),optimize=True)
+        print('OK app_icon');continue
     if key in('title_bg','logo'):   # 타이틀 화면: 배경은 jpg, 로고는 투명 배경으로
         td=os.path.join(root,'assets/title');os.makedirs(td,exist_ok=True);src=Image.open(p).convert('RGBA')
         if key=='title_bg':

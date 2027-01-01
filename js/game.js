@@ -8,9 +8,9 @@ function render(arg){
   $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
   $('#app').classList.toggle('intro',screen==='title');
-  main().scrollTop=0;main().className=screen;({title:titleScreen,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
+  main().scrollTop=0;main().className=screen;({title:titleScreen,starter,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={title:'Engmon',home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={title:'Engmon',starter:'Your first gem',home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -82,7 +82,34 @@ function titleScreen(){
   const hero=new Image();hero.className='ttl-hero';hero.style.height=Math.round(px*1.15)+'px';hero.src='assets/world/hero_boy_down_2.png';hero.onerror=()=>hero.remove();
   const slots=[base[1],base[0],null,base[2]];
   slots.forEach(q=>{if(!q&&!slots.includes(undefined)){cast.appendChild(hero);return}if(q)cast.appendChild(monsterEl(q.line,q.stage,px))});
-  $('#tp').onclick=()=>{beep('evo');S.coins=S.coins;go('home')};
+  $('#tp').onclick=()=>{beep('evo');go(have?'home':'starter')};
+}
+
+/* ---------- 💎 처음 시작: 젬을 골라서 나만의 잉몬 만들기 ---------- */
+const GEM_WORD={fire:'Brave',water:'Calm',electric:'Quick',wind:'Free',nature:'Kind',earth:'Strong',sun:'Bright',moon:'Dreamy'};
+function starter(){
+  const m=main();let pick=null;
+  m.innerHTML=`<div class="card center" style="margin-bottom:6px"><div class="h2">💎 Pick your first gem!</div><small>Your very own Engmon will wake up inside.</small></div>
+   <div class="grid" id="sg" style="grid-template-columns:repeat(4,1fr);gap:8px"></div>
+   <div class="card center" id="sp" style="margin-top:8px;min-height:84px"><small>Tap a gem to choose.</small></div>`;
+  Object.keys(ELEMENTS).forEach(el=>{const e=ELEMENTS[el],t=h(`<button class="tile sgem" style="--ec:${e.color};padding:8px 4px"><div class="eslot"></div><b>${e.name}</b><small>${GEM_WORD[el]}</small></button>`);
+    $('.eslot',t).appendChild(eggEl(el,'common',64));
+    t.onclick=()=>{pick=el;document.querySelectorAll('#sg .tile').forEach(x=>x.classList.remove('on'));t.classList.add('on');Speech.speak(e.name+'. '+GEM_WORD[el]);
+      const sp=$('#sp');sp.innerHTML=`<div class="row" style="justify-content:center;gap:12px;flex-wrap:wrap"><div class="row" style="gap:3px" id="sq"></div><div style="text-align:left"><b>${e.name} gem</b> · ${GEM_WORD[el]}<br><small>Who will wake up? ❓</small></div><button class="btn" id="sgo" style="width:auto;padding:10px 22px">💎 Awaken this gem!</button></div>`;
+      LINES.filter(l=>l.el===el).forEach(l=>$('#sq',sp).appendChild(monsterEl(l.id,1,40,{sil:true})));
+      $('#sgo',sp).onclick=()=>awakenFirst(el)};
+    $('#sg').appendChild(t)});
+}
+async function awakenFirst(el){
+  if(busy)return;busy=true;const items=shuffle(ALL_WORDS.filter(x=>x.w)).slice(0,3);let done=0;const m=main();
+  const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Awakening…</div><div id="he"></div><div class="h2 stars">${'●'.repeat(done)}${'○'.repeat(3-done)}</div><p>Read each word to wake the gem!</p></div>`;$('#he').appendChild(eggEl(el,'common',130,true))};
+  paint();await sleep(500);
+  for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
+  const lines=LINES.filter(l=>l.el===el),L=lines[rnd(lines.length)],rar=pickWeighted(RARITY.filter(r=>r.id==='common'||r.id==='rare')).id;
+  const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:rar,tal:rollTalent(rar)};S.pets.push(pet);noteBest(pet);S.active=S.pets.length-1;S.dex[L.id]=1;save();beep('evo');
+  const s=modal('<div class="h2">🎉 Your first Engmon!</div><div id="hm"></div><div class="tagrow">'+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:rar,size:'l'})+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
+  $('#hm',s).appendChild(monsterEl(L.id,1,150));Speech.speak(L.names[0]);try{FX.confetti&&FX.confetti()}catch(e){}
+  const b=h('<button class="btn">Let\'s go!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
 }
 
 /* ---------- STUDY ---------- */
@@ -291,3 +318,6 @@ render();
 
 /* 가로 고정 시도 (안드로이드 크롬: 전체화면 + 가로 잠금 / 아이폰은 '옆으로 돌려 주세요' 안내 화면이 대신함) */
 (function(){let tried=false;addEventListener('pointerdown',async()=>{if(tried)return;tried=true;try{if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}})})();
+
+/* '옆으로 돌려 주세요' 화면 그림 (있으면 이모지 대신 표시) */
+(function(){const i=document.querySelector('#rot .rimg');if(!i)return;i.onload=()=>{i.style.display='block';const p=document.querySelector('#rot .ph');if(p)p.style.display='none'};i.onerror=()=>{i.remove()};i.src='assets/title/rotate.png'})();
