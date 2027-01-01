@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .intro #hdr,.intro #nav{display:none!important}
 .intro #main{padding:0!important;height:100dvh;background:none;overflow:hidden}
 .ttl{position:relative;height:100dvh;overflow:hidden;
- background:url(assets/title/title_bg.jpg) center 12%/cover no-repeat,radial-gradient(circle at 78% 18%,#fff6b8 0 7%,transparent 7.5%),linear-gradient(#8fd6ff 0%,#dff4ff 52%,#b9ea8c 52.2%,#74c655 100%)}
+ background:url(../assets/title/title_bg.jpg) center 12%/cover no-repeat,linear-gradient(#8fd6ff 0%,#dff4ff 52%,#b9ea8c 52.2%,#74c655 100%)}
 .ttl-gems img{position:absolute;width:clamp(34px,8vh,60px);left:calc(6% + var(--i)*11.5%);animation:tgem 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s);filter:drop-shadow(0 4px 3px #0002)}
 @keyframes tgem{50%{transform:translateY(-12px) rotate(6deg)}}
 .ttl-logo{position:absolute;left:0;right:0;top:4%;height:40%;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -236,5 +236,5 @@ body.uiskin .sheet{padding:10px 12px}
 
 /* 타이틀 일러스트에 로고/캐릭터가 이미 그려져 있으면 임시 요소를 숨김 */
 body.titleart .ttl-gems,body.titleart .ttl-logo,body.titleart .ttl-cast,body.titleart .ttl-tap{display:none}
-body.titleart .ttl{background:url(assets/title/title_bg.jpg) center 12%/cover no-repeat,#8fd6ff}
+body.titleart .ttl{background:url(../assets/title/title_bg.jpg) center 12%/cover no-repeat,#8fd6ff}
 body.titleart .ttl-play{bottom:3%;padding:9px 46px}
