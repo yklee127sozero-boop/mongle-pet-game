@@ -90,16 +90,16 @@ function runChallenge(item){return new Promise(resolve=>{
   layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div id="ca"></div></div>`;
   const msg=t=>{const m=$('#cm');if(m)m.textContent=t};
   const showWord=()=>{$('#cw').textContent=mode==='speak'?target:'❓'};
-  function finish(){beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);setTimeout(()=>{closeLayer();resolve({wrong,mode})},800)}
+  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);setTimeout(()=>{closeLayer();resolve({wrong,mode})},800)}
   function draw(){
     showWord();const ca=$('#ca');
     if(mode==='speak'){
-      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><button class="btn mic" id="bm">🎤 Say it!</button>';
+      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><button class="btn mic" id="bm">🎤 Say it!</button><button class="btn g" id="bk" style="font-size:14px;padding:8px">👆 Tap instead</button>';$('#bk').onclick=()=>{mode='pick';msg('Tap the right one!');draw()};
       $('#bl').onclick=()=>Speech.speak(target);
       $('#bm').onclick=async()=>{const b=$('#bm');b.classList.add('on');msg('Listening…');const r=await Speech.listen();b.classList.remove('on');
         if(r.ok&&Speech.match(item,r.alts)){finish();return}
         wrong++;beep('bad');
-        if(wrong>=2||/not-allowed|service/.test(r.error||'')){mode='pick';msg('Tap the right one!');draw()}else msg(r.ok?'Try again!':'I could not hear. Try again!')};
+        if(wrong>=2||(r.error&&!/no-speech|nospeech|aborted/.test(r.error))){mode='pick';msg('Tap the right one!');draw()}else msg(r.ok?'Try again!':'I could not hear. Try again!')};
     }else{
       const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
