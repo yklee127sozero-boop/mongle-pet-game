@@ -1,15 +1,15 @@
 /* 화면 구성과 게임 로직 */
-let screen='home',busy=false;
+let screen='home',busy=false,encBack='hunt';
 const main=()=>$('#main');
 function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
   $('#coins').textContent='🪙 '+S.coins;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
-  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'));
+  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
-  main().scrollTop=0;({home,eggs,study,battle,dex,settings,maze,hunt})[screen](arg);
+  main().scrollTop=0;({home,eggs,study,battle,dex,settings,maze,hunt,world})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Catch!'}[screen];
+  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -33,7 +33,8 @@ function home(){
    <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
    <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small></div>
    <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
-   <button class="btn b2" data-go="hunt">🎯 Catch!</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
+   <button class="btn b2" data-go="hunt">🎯 Shop</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
+   <button class="btn" data-go="world" style="margin:8px 0">🗺️ Explore the World!</button>
    <div class="card"><div class="h2">My Monsters</div><div class="row" id="team" style="flex-wrap:wrap"></div></div>`;
   const mon=monsterEl(p.line,p.stage,190);mon.onclick=()=>{Speech.speak(L.names[p.stage-1]);toast('🔊 '+L.names[p.stage-1])};$('#pm').appendChild(mon);
   S.pets.forEach((q,i)=>{const b=h(`<button class="tile" style="padding:6px;${i===S.active?'outline:3px solid #ff8fb3':''}"></button>`);
@@ -224,15 +225,15 @@ const BALLS={red:{e:'🔴',name:'Red',mult:1,price:5,ko:'빨간'},blue:{e:'🔵'
 const CATCH_BASE={common:.6,rare:.4,epic:.25,legendary:.12};
 function hunt(){
   const m=main();
-  m.innerHTML=`<div class="card center"><div class="h2">🎯 Catch!</div><p>Find wild monsters and say<br><b>“Throw the ball!”</b> to catch them!</p><button class="btn" id="ex">🌿 Explore</button></div>
-   <div class="card"><div class="h2">My balls</div><div id="bl"></div><small>Clear stages, battles and mazes to win 🔴 balls!</small></div>`;
+  m.innerHTML=`<div class="card center"><div class="h2">🎯 Catch!</div><p>Walk around the world, meet wild monsters and say<br><b>“Throw the ball!”</b> to catch them!</p><button class="btn" id="ex">🗺️ Explore the World</button></div>
+   <div class="card"><div class="h2">My balls</div><div id="bl"></div><small>Open 🎁 chests in the world, or clear stages, battles and mazes to win balls!</small></div>`;
   for(const k in BALLS){const b=BALLS[k],row=h(`<div class="row" style="margin:6px 0"><span style="font-size:28px">${b.e}</span><b class="sp">${b.name} ball ×${S.balls[k]}</b><button class="btn g" style="width:auto;margin:0;padding:8px 14px" ${S.coins>=b.price?'':'disabled'}>🪙 ${b.price}</button></div>`);
     $('button',row).onclick=()=>{if(S.coins<b.price)return;S.coins-=b.price;S.balls[k]++;save();beep('ok');render()};$('#bl').appendChild(row)}
-  $('#ex').onclick=encounter;
+  $('#ex').onclick=()=>go('world');
 }
-async function encounter(){
+async function encounter(forceEl){
   if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
-  busy=true;const pet=activePet(),L=LINES[rnd(LINES.length)],stage=1+rnd(Math.min(3,(pet?pet.stage:1)+1)),rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
+  busy=true;const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=1+rnd(Math.min(3,(pet?pet.stage:1)+1)),rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
   let tries=3,caught=false;const m=main();
   m.innerHTML=`<div class="card center"><div class="row"><b>${el.icon} ${name}</b><span class="sp"></span><span class="rar" style="background:${rar.color}">${rar.name}</span></div>
    <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
@@ -258,12 +259,12 @@ async function encounter(){
     mon.style.transform='';mon.style.opacity='1';beep('bad');msg(tries>0?'Oh no! It broke free!':'');await sleep(900);
   }
   busy=false;
-  if(!caught){msg(tries<=0?'The monster ran away…':'You ran away.');await sleep(900);go('hunt');return}
+  if(!caught){msg(tries<=0?'The monster ran away…':'You ran away.');await sleep(900);go(encBack);return}
   const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id};S.pets.push(pet2);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,stage);save();beep('evo');
   const s=modal(`<div class="h2">🎉 Gotcha!</div><div id="cm2"></div><div class="word long">${name}</div><div class="ko">${el.icon} ${el.name} · ${rar.name}</div><div id="cb"></div>`);
   $('#cm2',s).appendChild(monsterEl(L.id,stage,150));Speech.speak(`Gotcha! ${name}`);
-  const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();go('home')};$('#cb',s).appendChild(b);
+  const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();go(encBack==='world'?'world':'home')};$('#cb',s).appendChild(b);
 }
 
 /* ---------- 시작 ---------- */
