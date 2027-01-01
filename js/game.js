@@ -7,9 +7,9 @@ function render(arg){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
   $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
-  main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together})[screen](arg);
+  main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together'}[screen];
+  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -62,7 +62,7 @@ async function hatch(i){
   paint();await sleep(500);
   for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
   const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
-  S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);if(S.active<0)S.active=S.pets.length-1;
+  S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);noteBest(pet);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
   const s=modal('<div class="h2">🐣 It hatched!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
@@ -130,12 +130,12 @@ async function runBattle(p){
 
 /* ---------- DEX ---------- */
 function dex(){
-  const m=main();let html='';
+  const m=main();let html=`<div class="card center"><div class="h2">📖 Found ${Object.values(S.dex).filter(Boolean).length} / ${LINES.length}</div><small>Tap a monster to see details</small></div>`;
   for(const k in ELEMENTS){html+=`<div class="h2">${ELEMENTS[k].icon} ${ELEMENTS[k].name}</div><div class="grid g3" id="dx-${k}"></div>`}
   m.innerHTML=html;
-  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:2px"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}</small></button>`);
+  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:2px"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}${(S.best||{})[L.id]?` <span class="stars" style="font-size:10px">${'★'.repeat(S.best[L.id])}</span>`:''}</small></button>`);
     const row=$('.row',t);for(let st=1;st<=4;st++)row.appendChild(monsterEl(L.id,st,st===4?30:28,{sil:st>got}));
-    t.onclick=()=>{if(!got){toast('Not found yet 🔒');return}Speech.speak(L.names[got-1]);toast('🔊 '+L.names[got-1])};$('#dx-'+L.el).appendChild(t)});
+    t.onclick=()=>{if(!got){toast('Not found yet 🔒');return}dexDetail(L)};$('#dx-'+L.el).appendChild(t)});
 }
 
 /* ---------- SETTINGS ---------- */
@@ -263,7 +263,7 @@ async function encounter(forceEl){
   }
   busy=false;
   if(!caught){msg(tries<=0?'The monster ran away…':'You ran away.');await sleep(900);go(encBack);return}
-  const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id,tal:rollTalent(rar.id)};S.pets.push(pet2);if(S.active<0)S.active=S.pets.length-1;
+  const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id,tal:rollTalent(rar.id)};S.pets.push(pet2);noteBest(pet2);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,stage);save();beep('evo');
   const s=modal(`<div class="h2">🎉 Gotcha!</div><div id="cm2"></div><div class="word long">${name}</div><div class="ko">${el.icon} ${el.name} · ${rar.name}</div>${statsHTML(pet2)}<div id="cb"></div>`);
   $('#cm2',s).appendChild(monsterEl(L.id,stage,150));Speech.speak(`Gotcha! ${name}`);

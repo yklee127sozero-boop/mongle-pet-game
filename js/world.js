@@ -84,8 +84,8 @@ function world(){
     const item=shuffle(ALL_WORDS.filter(x=>x.w))[0];W.opened.push(id);save();
     busy=false;const r=await runChallenge(item);busy=true;
     const roll=Math.random(),k=roll<.8?'red':roll<.97?'blue':'gold',n=k==='red'?(Math.random()<.2?2:1):1,coin=2+rnd(5);
-    S.balls[k]+=n;S.coins+=coin;save();beep('evo');
-    const s=modal(`<div class="h2">🎁 You got!</div><div class="word long">${BALLS[k].e} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}</div><div id="cb"></div>`);
+    S.balls[k]+=n;S.coins+=coin;const cd=Math.random()<.25?1:0;S.candy=(S.candy||0)+cd;save();beep('evo');
+    const s=modal(`<div class="h2">🎁 You got!</div><div class="word long">${BALLS[k].e} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}${cd?' · 🍬 +1':''}</div><div id="cb"></div>`);
     const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('world')};$('#cb',s).appendChild(b);}
   function wild(){
     if(Object.values(S.balls).every(x=>x<=0)){toast('A wild monster! 😢 No balls — open 🎁 chests!');return}
