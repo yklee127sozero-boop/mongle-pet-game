@@ -86,20 +86,17 @@ function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}
 /* ★ 읽기 챌린지: 그림+단어를 보고 소리 내어 읽기 (음성 인식) → 2번 틀리면 골라 누르기로 전환 */
 function runChallenge(item){return new Promise(resolve=>{
   const layer=$('#layer');layer.className='on';
-  const target=item.s||item.w;let wrong=0,mode=(Speech.supported&&S.settings.speech)?'speak':'pick';
+  const target=item.s||item.w;let wrong=0,mode='speak';
   layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div id="ca"></div></div>`;
   const msg=t=>{const m=$('#cm');if(m)m.textContent=t};
   const showWord=()=>{$('#cw').textContent=mode==='speak'?target:'❓'};
-  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);setTimeout(()=>{closeLayer();resolve({wrong,mode})},800)}
+  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw').textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeLayer();resolve({wrong,mode})},800)}
   function draw(){
     showWord();const ca=$('#ca');
     if(mode==='speak'){
-      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><button class="btn mic" id="bm">🎤 Say it!</button><button class="btn g" id="bk" style="font-size:14px;padding:8px">👆 Tap instead</button>';$('#bk').onclick=()=>{mode='pick';msg('Tap the right one!');draw()};
+      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen again</button><button class="btn gr" id="bm">✅ I said it!</button>';
       $('#bl').onclick=()=>Speech.speak(target);
-      $('#bm').onclick=async()=>{const b=$('#bm');b.classList.add('on');msg('Listening…');const r=await Speech.listen();b.classList.remove('on');
-        if(r.ok&&Speech.match(item,r.alts)){finish();return}
-        wrong++;beep('bad');
-        if(wrong>=2||(r.error&&!/no-speech|nospeech|aborted/.test(r.error))){mode='pick';msg('Tap the right one!');draw()}else msg(r.ok?'Try again!':'I could not hear. Try again!')};
+      $('#bm').onclick=()=>finish();
     }else{
       const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);

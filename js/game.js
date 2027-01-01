@@ -106,11 +106,13 @@ async function awakenFirst(el){
   const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Awakening…</div><div id="he"></div><div class="h2 stars">${'●'.repeat(done)}${'○'.repeat(3-done)}</div><p>Read each word to wake the gem!</p></div>`;$('#he').appendChild(eggEl(el,'common',130,true))};
   paint();await sleep(500);
   for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
+  try{
   const lines=LINES.filter(l=>l.el===el),L=lines[rnd(lines.length)],rar=pickWeighted(RARITY.filter(r=>r.id==='common'||r.id==='rare')).id;
   const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:rar,tal:rollTalent(rar)};S.pets.push(pet);noteBest(pet);S.active=S.pets.length-1;S.dex[L.id]=1;save();beep('evo');
   const s=modal('<div class="h2">🎉 Your first Engmon!</div><div id="hm"></div><div class="tagrow">'+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:rar,size:'l'})+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,150));Speech.speak(L.names[0]);try{FX.confetti&&FX.confetti()}catch(e){}
   const b=h('<button class="btn">Let\'s go!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
+  }catch(err){busy=false;closeLayer();toast('Oops: '+(err&&err.message));go('home')}
 }
 
 /* ---------- STUDY ---------- */

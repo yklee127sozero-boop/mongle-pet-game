@@ -238,3 +238,4 @@ body.uiskin .sheet{padding:10px 12px}
 body.titleart .ttl-gems,body.titleart .ttl-logo,body.titleart .ttl-cast,body.titleart .ttl-tap{display:none}
 body.titleart .ttl{background:url(../assets/title/title_bg.jpg) center 12%/cover no-repeat,#8fd6ff}
 body.titleart .ttl-play{bottom:3%;padding:9px 46px}
+.btn.gr{background:#7fdc4a;box-shadow:0 4px 0 #4aa51f}
