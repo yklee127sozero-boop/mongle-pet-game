@@ -161,8 +161,8 @@ async function runBattle(p){
     const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
     const r=await runChallenge(item);
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
-      const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep('win');bm(`${crit?'Critical! ⚡ ':''}Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
-    }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');bm('Blocked! 🛡️');await sleep(600)}else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
+      const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep(crit?'zap':'hit');bm(`${crit?'Critical! ⚡ ':''}Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
+    }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');bm('Blocked! 🛡️');await sleep(600)}else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('hurt');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
     addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));hud();await reward(p,item.s?6:2,r.mode);
     if(eHP<=0||pHP<=0)return done();btn.disabled=false};
   });
@@ -281,7 +281,7 @@ function hunt(){
 }
 async function encounter(forceEl){
   if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
-  busy=true;const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=pickWeighted([{w:60,s:1},{w:28,s:2},{w:10,s:3},{w:2,s:4}]).s,rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
+  busy=true;beep('encounter');const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=pickWeighted([{w:60,s:1},{w:28,s:2},{w:10,s:3},{w:2,s:4}]).s,rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
   let tries=3,caught=false;const m=main();
   m.innerHTML=`<div class="card center"><div class="row">${nameTag({name:name,el:L.el,stage:stage,rarity:rar.id,size:'m'})}</div>
    <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
@@ -297,13 +297,13 @@ async function encounter(forceEl){
     const k=await pickBall();if(!k)break;
     $('#bt').innerHTML='';const item={s:`Throw the ${k} ball.`,e:BALLS[k].e,ko:`${BALLS[k].ko} 공을 던져!`};
     const r=await runChallenge(item);S.balls[k]--;save();tries--;
-    const ball=h(`<div class="ball">${ballImg(k,56)}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
+    beep('throw');const ball=h(`<div class="ball">${ballImg(k,56)}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
     mon.style.transition='all .3s';mon.style.transform='scale(.1)';mon.style.opacity='0';await sleep(350);ball.classList.remove('fly');ball.classList.add('wobble');
     const chance=Math.min(.95,CATCH_BASE[rar.id]*BALLS[k].mult*(1-.15*(stage-1))+(r.wrong===0&&r.mode==='speak'?.1:0));
     const win=Math.random()<chance;const counts=['one','two','three'];
-    for(let i=0;i<3;i++){msg(counts[i]+'…');Speech.speak(counts[i]);await sleep(800);if(!win&&i===2)break}
+    for(let i=0;i<3;i++){beep('wobble');msg(counts[i]+'…');Speech.speak(counts[i]);await sleep(800);if(!win&&i===2)break}
     ball.remove();
-    if(win){caught=true;break}
+    if(win){caught=true;beep('catch');break}else beep('escape');
     mon.style.transform='';mon.style.opacity='1';beep('bad');msg(tries>0?'Oh no! It broke free!':'');await sleep(900);
   }
   busy=false;

@@ -84,7 +84,7 @@ function world(){
     const item=shuffle(ALL_WORDS.filter(x=>x.w))[0];W.opened.push(id);save();
     busy=false;const r=await runChallenge(item);busy=true;
     const roll=Math.random(),k=roll<.8?'red':roll<.97?'blue':'gold',n=k==='red'?(Math.random()<.2?2:1):1,coin=2+rnd(5);
-    S.balls[k]+=n;S.coins+=coin;const cd=Math.random()<.25?1:0;S.candy=(S.candy||0)+cd;save();beep('evo');
+    S.balls[k]+=n;S.coins+=coin;const cd=Math.random()<.25?1:0;S.candy=(S.candy||0)+cd;save();beep('chest');
     const s=modal(`<div class="h2">🎁 You got!</div><div class="word long" style="display:flex;align-items:center;justify-content:center;gap:8px">${ballImg(k,44)} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}${cd?' · 🍬 +1':''}</div><div id="cb"></div>`);
     const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('world')};$('#cb',s).appendChild(b);}
   function wild(){

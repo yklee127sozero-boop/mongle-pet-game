@@ -5,10 +5,32 @@ let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
-/* 효과음 */
-let AC;function beep(k){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  const seq={ok:[[660,.08],[990,.14]],bad:[[260,.18]],win:[[523,.1],[659,.1],[784,.1],[1047,.22]],tap:[[800,.04]],evo:[[392,.12],[523,.12],[659,.12],[784,.12],[1047,.3]]}[k]||[];
-  let t=AC.currentTime;for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
+/* 효과음 (WebAudio 합성) */
+let AC;
+function sfxNote(t,f,d,o){o=o||{};const a=AC.createOscillator(),g=AC.createGain();a.type=o.type||'triangle';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  const v=o.v||.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);a.connect(g);g.connect(AC.destination);a.start(t);a.stop(t+d+.02)}
+function sfxNoise(t,d,v,fq){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);
+  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||1200;const g=AC.createGain();g.gain.value=v||.15;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t)}
+const SFX={
+  ok:t=>{sfxNote(t,660,.09);sfxNote(t+.08,990,.16)},
+  bad:t=>{sfxNote(t,300,.22,{type:'sawtooth',to:160,v:.08})},
+  tap:t=>{sfxNote(t,820,.05,{type:'sine'})},
+  win:t=>{[523,659,784,1047].forEach((f,i)=>sfxNote(t+i*.1,f,i>2?.3:.12))},
+  evo:t=>{[392,523,659,784,1047,1319].forEach((f,i)=>sfxNote(t+i*.11,f,i>4?.4:.14,{type:'sine',v:.13}));sfxNote(t+.2,2093,.5,{type:'sine',v:.04})},
+  throw:t=>{sfxNote(t,300,.35,{type:'sine',to:900,v:.1});sfxNoise(t,.3,.08,2500)},
+  wobble:t=>{sfxNote(t,180,.09,{type:'square',v:.07});sfxNote(t+.09,140,.12,{type:'square',v:.06})},
+  catch:t=>{[784,988,1175,1568].forEach((f,i)=>sfxNote(t+i*.09,f,.2,{type:'sine',v:.13}));sfxNote(t+.4,2349,.5,{type:'sine',v:.05})},
+  escape:t=>{sfxNote(t,700,.3,{type:'sine',to:200,v:.1})},
+  chest:t=>{sfxNote(t,220,.12,{type:'square',v:.07});sfxNote(t+.12,330,.12,{type:'square',v:.07});[659,880,1175,1568].forEach((f,i)=>sfxNote(t+.28+i*.07,f,.22,{type:'sine',v:.11}))},
+  coin:t=>{sfxNote(t,1319,.07,{type:'square',v:.06});sfxNote(t+.07,1760,.22,{type:'square',v:.06})},
+  hit:t=>{sfxNoise(t,.16,.22,900);sfxNote(t,200,.14,{type:'sine',to:60,v:.16})},
+  hurt:t=>{sfxNoise(t,.14,.16,500);sfxNote(t,240,.2,{type:'sawtooth',to:90,v:.07})},
+  zap:t=>{for(let i=0;i<5;i++)sfxNote(t+i*.04,900+(i%2)*700,.05,{type:'square',v:.06})},
+  gem:t=>{[1047,1568,2093].forEach((f,i)=>sfxNote(t+i*.08,f,.3,{type:'sine',v:.09}))},
+  step:t=>{sfxNoise(t,.05,.05,400)},
+  encounter:t=>{[392,392,523].forEach((f,i)=>sfxNote(t+i*.09,f,.09,{type:'square',v:.07}));sfxNote(t+.3,784,.3,{type:'square',v:.07})}
+};
+function beep(k){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();(SFX[k]||SFX.tap)(AC.currentTime)}catch(e){}}
 
 /* 몬스터 (이미지가 있으면 사용, 없으면 임시 그림) */
 const imgOK={},framesOK={};
