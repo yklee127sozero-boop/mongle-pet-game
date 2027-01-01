@@ -31,7 +31,7 @@ function home(){
   const L=lineOf(p.line),r=rarOf(p.rarity),el=ELEMENTS[L.el],nextLv=STAGE_LV[p.stage];
   m.innerHTML=`<div class="card center"><div id="pm"></div><div class="h2" id="pn">${L.names[p.stage-1]} <span class="rar" style="background:${r.color}">${r.name}</span></div>
    <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
-   <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small></div>
+   <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small>${statsHTML(p)}</div>
    <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
    <button class="btn b2" data-go="hunt">🎯 Shop</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
    <button class="btn" data-go="world" style="margin:8px 0">🗺️ Explore the World!</button>
@@ -61,9 +61,9 @@ async function hatch(i){
   paint();await sleep(500);
   for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
   const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
-  S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity};S.pets.push(pet);if(S.active<0)S.active=S.pets.length-1;
+  S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
-  const s=modal('<div class="h2">🐣 It hatched!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div><div id="hb"></div>');
+  const s=modal('<div class="h2">🐣 It hatched!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
 }
@@ -102,21 +102,21 @@ function battle(){
 async function runBattle(p){
   busy=true;const pl=lineOf(p.line),el=ELEMENTS[pl.el];
   const eL=LINES[rnd(LINES.length)],eStage=Math.max(1,Math.min(4,p.stage-rnd(2))),eEl=ELEMENTS[eL.el];
-  let eHP=6,pHP=3;const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
+  const ep=ensureTal({stage:eStage,lv:STAGE_LV[eStage-1]+rnd(3),rarity:'common'}),pMax=3+Math.floor(statOf(p,'hp')/45),eMax=5+Math.floor(statOf(ep,'hp')/45);let eHP=eMax,pHP=pMax;const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
   const m=main();
   m.innerHTML=`<div class="card center"><div class="row"><b id="en">${eL.names[eStage-1]} ${eEl.icon}</b><span class="sp"></span><span id="ehp"></span></div><div id="em" style="min-height:150px"></div>
    <div class="msg" id="bm">${adv?'Super effective! 💥':weak?'Tough enemy… 😬':'A wild monster appeared!'}</div>
    <div id="pm"></div><div class="row"><b>${pl.names[p.stage-1]} ${el.icon}</b><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
   const em=monsterEl(eL.id,eStage,130),pm=monsterEl(p.line,p.stage,110);$('#em').appendChild(em);$('#pm').appendChild(pm);
-  const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,6-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(3-pHP)};hud();
+  const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,eMax-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(Math.max(0,pMax-pHP))};hud();
   const bm=t=>$('#bm').textContent=t;
   await new Promise(done=>{$('#atk').onclick=async()=>{
     const btn=$('#atk');btn.disabled=true;
     const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
     const r=await runChallenge(item);
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
-      const dmg=(sentence?3:1)+(adv?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep('win');bm(`Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
-    }else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
+      const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep('win');bm(`${crit?'Critical! ⚡ ':''}Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
+    }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');bm('Blocked! 🛡️');await sleep(600)}else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
     hud();await reward(p,item.s?6:2,r.mode);
     if(eHP<=0||pHP<=0)return done();btn.disabled=false};
   });
@@ -260,9 +260,9 @@ async function encounter(forceEl){
   }
   busy=false;
   if(!caught){msg(tries<=0?'The monster ran away…':'You ran away.');await sleep(900);go(encBack);return}
-  const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id};S.pets.push(pet2);if(S.active<0)S.active=S.pets.length-1;
+  const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id,tal:rollTalent(rar.id)};S.pets.push(pet2);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,stage);save();beep('evo');
-  const s=modal(`<div class="h2">🎉 Gotcha!</div><div id="cm2"></div><div class="word long">${name}</div><div class="ko">${el.icon} ${el.name} · ${rar.name}</div><div id="cb"></div>`);
+  const s=modal(`<div class="h2">🎉 Gotcha!</div><div id="cm2"></div><div class="word long">${name}</div><div class="ko">${el.icon} ${el.name} · ${rar.name}</div>${statsHTML(pet2)}<div id="cb"></div>`);
   $('#cm2',s).appendChild(monsterEl(L.id,stage,150));Speech.speak(`Gotcha! ${name}`);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();go(encBack==='world'?'world':'home')};$('#cb',s).appendChild(b);
 }
