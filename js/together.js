@@ -73,7 +73,7 @@ async function coopBoss(){
   const win=bHP<=0;busy=false;
   if(win){S.coins+=15;S.balls.red+=2;S.balls.blue+=1;let egg=Math.random()<.35;if(egg)S.eggs.push(newEgg(RARITY[1]));
     addTrain(p,'atk',3);if(ally!==p)addTrain(ally,'def',3);save();beep('win');
-    const s=modal(`<div class="h2">🎉 Team victory!</div><p>+15 🪙 · +2 🔴 · +1 🔵${egg?' · 🥚 Rare egg!':''}</p><div id="rb"></div>`);
+    const s=modal(`<div class="h2">🎉 Team victory!</div><p>+15 🪙 · +2 🔴 · +1 🔵${egg?' · 💎 Rare gem!':''}</p><div id="rb"></div>`);
     const b=h('<button class="btn">Yay!</button>');b.onclick=async()=>{closeLayer();const r=gainXP(p,30);if(r.evolved)await showEvolve(p,r.from);if(ally!==p)gainXP(ally,20);go('together')};$('#rb',s).appendChild(b)}
   else{S.coins+=3;save();beep('bad');const s=modal(`<div class="h2">Good try! 💪</div><p>Practice more and try again together!<br>+3 🪙</p><div id="rb"></div>`);
     const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('together')};$('#rb',s).appendChild(b)}

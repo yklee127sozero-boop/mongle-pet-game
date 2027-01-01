@@ -63,7 +63,7 @@ const WORLDS=[
   {w:'up',e:'⬆️',ko:'위로'},{w:'down',e:'⬇️',ko:'아래로'},{w:'left',e:'⬅️',ko:'왼쪽'},{w:'right',e:'➡️',ko:'오른쪽'},{w:'go',e:'🟢',ko:'가요'},{w:'stop',e:'🛑',ko:'멈춰요'}]},
  {id:'game',stat:'atk',name:'Engmon Words',icon:'🎮',items:[
   {w:'attack',e:'⚔️',ko:'공격'},{w:'catch',e:'🎯',ko:'잡다'},{w:'ball',e:'🔴',ko:'공'},{w:'shop',e:'🏪',ko:'상점'},{w:'map',e:'🗺️',ko:'지도'},
-  {w:'win',e:'🏆',ko:'이기다'},{w:'hatch',e:'🐣',ko:'부화하다'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'}]},
+  {w:'win',e:'🏆',ko:'이기다'},{w:'gem',e:'💎',ko:'보석'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'}]},
  {id:'life',stat:'spd',name:'Real Life',icon:'🗽',items:[
   {s:'Hi! How are you?',e:'👋',ko:'안녕! 잘 지내?'},{s:'I am fine, thank you.',e:'😊',ko:'잘 지내요, 고마워요'},
   {s:'What is your name?',e:'🏷️',ko:'이름이 뭐예요?'},{s:'Can I have water, please?',e:'💧',ko:'물 주세요'},

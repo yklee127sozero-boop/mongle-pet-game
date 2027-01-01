@@ -9,7 +9,7 @@ function render(arg){
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
   main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={home:'English Monsters',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -27,7 +27,7 @@ function showEvolve(pet,from){return new Promise(async res=>{
 /* ---------- HOME ---------- */
 function home(){
   const p=activePet(),m=main();
-  if(!p){m.innerHTML=`<div class="card center"><div class="h2">Welcome! 👋</div><p>You have ${S.eggs.length} egg${S.eggs.length===1?'':'s'}.<br>Read words aloud to hatch one!</p><button class="btn" data-go="eggs">🥚 Go to Eggs</button></div>`;return}
+  if(!p){m.innerHTML=`<div class="card center"><div class="h2">Welcome! 👋</div><p>You have ${S.eggs.length} gem${S.eggs.length===1?'':'s'}.<br>Read words aloud to awaken one!</p><button class="btn" data-go="eggs">💎 Go to Gems</button></div>`;return}
   const L=lineOf(p.line),r=rarOf(p.rarity),el=ELEMENTS[L.el],nextLv=STAGE_LV[p.stage];
   m.innerHTML=`<div class="card center"><div id="pm"></div><div class="h2" id="pn">${L.names[p.stage-1]} <span class="rar" style="background:${r.color}">${r.name}</span></div>
    <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
@@ -42,17 +42,17 @@ function home(){
     b.appendChild(monsterEl(q.line,q.stage,56));b.onclick=()=>{S.active=i;save();home()};$('#team').appendChild(b)});
 }
 
-/* ---------- EGGS ---------- */
+/* ---------- GEMS (구 알) ---------- */
 function eggs(){
   const m=main(),canFree=S.lastFree!==todayStr();
-  m.innerHTML=`<div class="card"><div class="h2">Get an egg</div>
-   <button class="btn b2" id="free" ${canFree?'':'disabled'}>🎁 Free daily egg ${canFree?'':'(come back tomorrow)'}</button>
-   <button class="btn g" id="buy" ${S.coins>=60?'':'disabled'}>🪙 60 — Random egg</button></div>
-   <div class="h2">My eggs (${S.eggs.length})</div><div class="grid g2" id="eg"></div>
-   ${S.eggs.length?'<p class="center"><small>Tap an egg, then read 5 words to hatch it!</small></p>':''}`;
-  $('#free').onclick=()=>{S.lastFree=todayStr();S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
-  $('#buy').onclick=()=>{if(S.coins<60)return;S.coins-=60;S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
-  S.eggs.forEach((e,i)=>{const r=rarOf(e.rarity),t=h(`<button class="tile"><span class="rar" style="background:${r.color}">${r.name}</span><div style="margin:6px 0" class="eslot"></div>${ELEMENTS[e.el].name}<small>Tap to hatch</small></button>`);
+  m.innerHTML=`<div class="card"><div class="h2">Get a gem</div>
+   <button class="btn b2" id="free" ${canFree?'':'disabled'}>🎁 Free daily gem ${canFree?'':'(come back tomorrow)'}</button>
+   <button class="btn g" id="buy" ${S.coins>=60?'':'disabled'}>🪙 60 — Random gem</button></div>
+   <div class="h2">My gems (${S.eggs.length})</div><div class="grid g2" id="eg"></div>
+   ${S.eggs.length?'<p class="center"><small>Tap a gem, then read 5 words to awaken it!</small></p>':''}`;
+  $('#free').onclick=()=>{S.lastFree=todayStr();S.eggs.push(newEgg());save();beep('win');toast('New gem! 💎');render()};
+  $('#buy').onclick=()=>{if(S.coins<60)return;S.coins-=60;S.eggs.push(newEgg());save();beep('win');toast('New gem! 💎');render()};
+  S.eggs.forEach((e,i)=>{const r=rarOf(e.rarity),t=h(`<button class="tile"><span class="rar" style="background:${r.color}">${r.name}</span><div style="margin:6px 0" class="eslot"></div>${ELEMENTS[e.el].name}<small>Tap to awaken</small></button>`);
     $('.eslot',t).appendChild(eggEl(e.el,e.rarity,70));t.onclick=()=>hatch(i);$('#eg').appendChild(t)});
 }
 async function hatch(i){
@@ -64,7 +64,7 @@ async function hatch(i){
   const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
   S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);noteBest(pet);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
-  const s=modal('<div class="h2">🐣 It hatched!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
+  const s=modal('<div class="h2">💎 It awakened!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
 }
@@ -84,7 +84,7 @@ function study(wid){
     const t=h(`<button class="btn ${i%2?'b2':''}">Stage ${i+1} &nbsp; <span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`);t.onclick=()=>runStage(w,i,items);$('#sg').appendChild(t)});
 }
 async function runStage(w,i,items){
-  const pet=activePet();if(!pet){toast('Hatch a monster first! 🥚');go('eggs');return}
+  const pet=activePet();if(!pet){toast('Awaken a monster first! 💎');go('eggs');return}
   busy=true;let perfect=0;const before=statOf(pet,w.stat);
   for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;addTrain(pet,w.stat,(it.s?2:1)*(r.mode==='speak'?1:.5)*(r.wrong===0?1.5:1));await reward(pet,it.s?15:5,r.mode)}
   const gain=statOf(pet,w.stat)-before;

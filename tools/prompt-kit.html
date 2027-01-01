@@ -201,18 +201,19 @@ for(const l of L){
 // ---- 몬스터 외 PNG: 시트/배경 ----
 const SHEET_STYLE='Same style lock as before (clean 2D, thick smooth dark-brown outline, soft cel shading, cute and friendly for kids). Pure white background, no text, no letters, no numbers, no watermark, no borders between cells.';
 const SHEETS=[
- {id:'eggs',title:'🥚 알 8종 시트',file:'sheet_eggs.png',count:8,cells:'egg_fire / egg_water / egg_electric / egg_wind / egg_nature / egg_earth / egg_sun / egg_moon',
-  prompt:`Make ONE image: a grid of 8 monster eggs, 4 columns x 2 rows, equal square cells, each egg fully inside its cell with margin, centered. ${SHEET_STYLE}
+ {id:'gems',title:'💎 보석 8종 시트 (알 대신)',file:'sheet_gems.png',count:8,cells:'gem_fire / gem_water / gem_electric / gem_wind / gem_nature / gem_earth / gem_sun / gem_moon',
+  prompt:`Make ONE image: a grid of 8 magical gems, 4 columns x 2 rows, equal square cells, each gem fully inside its cell with margin, centered, about 75% of the cell. ${SHEET_STYLE}
+Each gem is a cute, glossy, faceted jewel with a thick smooth dark outline, a bright white highlight, and a soft glowing spark of life inside, as if a tiny monster is sleeping in it. No stand, no chain, no ground.
 Order (left to right, top row then bottom row):
-1 Fire egg: red-orange with flame pattern and warm yellow speckles
-2 Water egg: sky blue with wave pattern and bubble dots
-3 Electric egg: bright yellow with purple lightning zigzag
-4 Wind egg: mint and white with swirl patterns and tiny cloud puffs
-5 Nature egg: green with leaf and flower pattern
-6 Earth egg: warm brown with rocky cracks and orange crystal dots
-7 Sun egg: golden with sunray pattern and a little sun mark
-8 Moon egg: indigo and lavender with crescent moons and tiny stars
-All eggs have the same egg shape and size so they look like one collection.`},
+1 Fire gem: red ruby with a small flame inside, pointed top
+2 Water gem: blue sapphire in a teardrop cut with a bubble inside
+3 Electric gem: yellow topaz with a purple lightning bolt inside
+4 Wind gem: mint-green aquamarine in a hexagon cut with a swirl inside
+5 Nature gem: green emerald with a leaf inside
+6 Earth gem: amber-brown gem like a chunk of crystal with small rock facets
+7 Sun gem: golden citrine shaped like a rounded star with sun rays inside
+8 Moon gem: violet amethyst in a crescent-like cut with tiny stars inside
+All gems share the same size and the same cute glossy style so they look like one collection. Rarity is added later by the game, so do not add crowns, auras or sparkles around them.`},
  {id:'elicons',title:'🔥 속성 아이콘 8종 시트',file:'sheet_elements.png',count:8,cells:'el_fire / el_water / el_electric / el_wind / el_nature / el_earth / el_sun / el_moon',
   prompt:`Make ONE image: a grid of 8 round badge icons, 4 columns x 2 rows, equal square cells, each badge centered with margin. ${SHEET_STYLE}
 Each badge is a glossy circle medallion with a thick outline and ONE simple symbol inside:
@@ -257,16 +258,16 @@ Same size, same style, strong highlights.`},
  {id:'fx_burst',title:'💥 속성 폭발 이펙트 (8속성×4프레임)',file:'sheet_fx_burst.png',count:32,cells:'fx_{속성}_1~4',
   prompt:`Make ONE image: a grid of 4 columns x 8 rows, equal square cells, pure white background, no text, no numbers, no borders. Each ROW is one short hit-explosion animation of 4 frames (frame 1 small spark, frame 2 bigger burst, frame 3 largest burst, frame 4 fading pieces) in a cute, clean 2D cartoon style with thick smooth outlines and soft shading. Effect only, no characters.
 Rows top to bottom: 1 Fire explosion (orange-red flames, yellow core) 2 Water splash (blue droplets and ripples) 3 Electric burst (yellow lightning sparks) 4 Wind burst (mint swirling gusts and little clouds) 5 Nature burst (green leaves and petals flying) 6 Earth burst (brown rocks and dust puffs) 7 Sun burst (golden rays and sparkles) 8 Moon burst (lavender crescent and star sparkles).`},
- {id:'fx_misc',title:'✨ 공용 이펙트 (타격·진화·알·포획)',file:'sheet_fx_misc.png',count:16,cells:'fx_hit_1~4 / fx_evolve_1~4 / fx_egg_1~4 / fx_catch_1~4',
+ {id:'fx_misc',title:'✨ 공용 이펙트 (타격·진화·보석·포획)',file:'sheet_fx_misc.png',count:16,cells:'fx_hit_1~4 / fx_evolve_1~4 / fx_egg_1~4 / fx_catch_1~4',
   prompt:`Make ONE image: a grid of 4 columns x 4 rows, equal square cells, pure white background, no text, no numbers, no borders. Each ROW is a 4-frame animation in a cute clean 2D cartoon style with thick smooth outlines. Effect only, no characters.
 Row 1: white-yellow impact star hit effect (small to big to fading).
 Row 2: evolution light pillar: glowing column of light with sparkles, growing bright then fading.
-Row 3: a monster egg cracking open: whole egg, small crack, big crack with light leaking, egg splitting with light and sparkles (plain cream egg).
+Row 3: a magical gem awakening: whole gem, glowing brighter, cracks of light, bursting into light and sparkles (plain white-blue gem).
 Row 4: capture ring: a red-white ball of light shrinking with sparkling stars and a final tiny star burst.`},
  {id:'bg_maze',title:'🧭 배경: 미로',file:'bg_maze.png',count:1,cells:'bg_maze',tall:1,
   prompt:`Make a vertical phone-screen background, aspect ratio 9:16. A cute garden hedge-maze world seen from above: soft green grass with subtle pattern, tiny flowers and stepping stones around the edges, very low contrast in the center so a maze drawn on top stays clear. No characters, no text.`}
 ];
-const OV=[['몬스터 (24계열 × 4단계)',96,'monsters/{id}_s1~s4.png'],['알 (8속성)',8,'eggs/egg_{속성}.png'],['속성 아이콘',8,'icons/el_{속성}.png'],['월드 아이콘',7,'icons/w_{월드}.png'],['UI 아이콘',12,'icons/{이름}.png'],['포획 볼 (3종)',3,'icons/ball_{색}.png'],['미로 타일 (6종)',6,'maze/maze_{이름}.png'],['배경 (9:16)',4,'bg/bg_{화면}.png'],['이펙트 시트',48,'fx/ (시트 2장)'],['애니메이션 시트 (캐릭터당)',96,'frames/{id}_s{n}_1~6.png'],['월드 타일·물건 (8구역+마을)',54,'world/{구역}_{이름}.png'],['주인공 걷기 (2종)',24,'world/hero_{boy|girl}_{방향}_{1~3}.png']];
+const OV=[['몬스터 (24계열 × 4단계)',96,'monsters/{id}_s1~s4.png'],['보석 (8속성)',8,'gems/gem_{속성}.png'],['속성 아이콘',8,'icons/el_{속성}.png'],['월드 아이콘',7,'icons/w_{월드}.png'],['UI 아이콘',12,'icons/{이름}.png'],['포획 볼 (3종)',3,'icons/ball_{색}.png'],['미로 타일 (6종)',6,'maze/maze_{이름}.png'],['배경 (9:16)',4,'bg/bg_{화면}.png'],['이펙트 시트',48,'fx/ (시트 2장)'],['애니메이션 시트 (캐릭터당)',96,'frames/{id}_s{n}_1~6.png'],['월드 타일·물건 (8구역+마을)',54,'world/{구역}_{이름}.png'],['주인공 걷기 (2종)',24,'world/hero_{boy|girl}_{방향}_{1~3}.png']];
 // ---- 월드 맵 에셋 ----
 const WB={
  fire:{n:'Fire Land',g:'scorched warm-orange rocky ground with thin glowing lava cracks',t:'tall dry ember-grass tufts with little orange flames on the tips',b1:'a small cute volcano',b2:'a dark lava boulder with glowing cracks',d:'a tiny ember flower'},

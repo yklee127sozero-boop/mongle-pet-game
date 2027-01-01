@@ -10,6 +10,7 @@ root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');out=os.path.j
 BIO=['fire','sun','electric','wind','nature','water','moon','earth']
 L={}
 for b in BIO:L['world_'+b]=(3,2,[f'{b}_{n}' for n in ['ground1','ground2','tall','block1','block2','deco']])
+L['sheet_gems']=(4,2,[f'gem_{b}' for b in ['fire','water','electric','wind','nature','earth','sun','moon']])
 L['world_common']=(3,2,['path','plaza','shop','house','chest','chest_open'])
 for g in ['boy','girl']:L['hero_'+g]=(3,4,[f'hero_{g}_{d}_{i}' for d in ['down','left','right','up'] for i in (1,2,3)])
 def cutout(rgb):
@@ -23,6 +24,8 @@ for p in sys.argv[1:]:
     cols,rows,names=L[key];im=Image.open(p).convert('RGB');W,H=im.size;cw,ch=W//cols,H//rows
     for i,n in enumerate(names):
         c=im.crop(((i%cols)*cw,(i//cols)*ch,(i%cols+1)*cw,(i//cols+1)*ch))
+        if n.startswith('gem_'):
+            gd=os.path.join(root,'assets/gems');os.makedirs(gd,exist_ok=True);Image.fromarray(cutout(np.array(c))).resize((256,256),Image.LANCZOS).save(os.path.join(gd,n+'.png'),optimize=True);continue
         ground=n.endswith(('ground1','ground2','tall','path','plaza'))
         if ground:c.convert('RGBA').resize((256,256),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True)   # 바닥은 꽉 찬 타일
         else:Image.fromarray(cutout(np.array(c))).resize((256,256) if not n.startswith('hero') else (192,192),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True)
