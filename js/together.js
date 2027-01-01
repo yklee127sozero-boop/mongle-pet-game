@@ -40,7 +40,7 @@ function practiceRun(pool,world){
 
 /* ===== 협동 보스: 아이=단어, 아빠=문장, 둘 다 성공하면 콤보! ===== */
 async function coopBoss(){
-  const p=activePet();if(!p){toast('Hatch a monster first! 🥚');go('eggs');return}
+  const p=activePet();if(!p){toast('Awaken a monster first! 💎');go('eggs');return}
   const ally=S.pets.length>1?S.pets[(S.active+1)%S.pets.length]:p;
   const bl=LINES[rnd(LINES.length)],be=ELEMENTS[bl.el],bName='Big '+bl.names[3];
   let bMax=12,bHP=bMax,tMax=5,tHP=tMax,round=0;busy=true;

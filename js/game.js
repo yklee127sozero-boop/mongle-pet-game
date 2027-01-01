@@ -1,5 +1,5 @@
 /* 화면 구성과 게임 로직 */
-let screen='home',busy=false,encBack='hunt';
+let screen='title',busy=false,encBack='hunt';
 const main=()=>$('#main');
 function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
@@ -7,9 +7,10 @@ function render(arg){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
   $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
   $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
-  main().scrollTop=0;main().className=screen;({home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
+  $('#app').classList.toggle('intro',screen==='title');
+  main().scrollTop=0;main().className=screen;({title:titleScreen,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={title:'Engmon',home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
@@ -57,7 +58,7 @@ function eggs(){
 async function hatch(i){
   if(busy)return;busy=true;const egg=S.eggs[i],items=shuffle(ALL_WORDS.filter(x=>x.w)).slice(0,5);let done=0;
   const m=main();
-  const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Hatching…</div><div id="he"></div><div class="h2 stars">${'🥚'.repeat(0)}${'●'.repeat(done)}${'○'.repeat(5-done)}</div><p>Read each word to crack the egg!</p></div>`;$('#he').appendChild(eggEl(egg.el,egg.rarity,130,true))};
+  const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Awakening…</div><div id="he"></div><div class="h2 stars">${'🥚'.repeat(0)}${'●'.repeat(done)}${'○'.repeat(5-done)}</div><p>Read each word to wake the gem!</p></div>`;$('#he').appendChild(eggEl(egg.el,egg.rarity,130,true))};
   paint();await sleep(500);
   for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
   const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
@@ -66,6 +67,22 @@ async function hatch(i){
   const s=modal('<div class="h2">💎 It awakened!</div><div id="hm"></div><div class="tagrow">'+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:egg.rarity,size:'l'})+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
   $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
+}
+
+/* ---------- 🎬 타이틀(메인) 화면 ---------- */
+function titleScreen(){
+  const m=main(),have=S.pets.length>0,H=innerHeight;
+  const gems=['fire','water','electric','wind','nature','earth','sun','moon'];
+  m.innerHTML=`<div class="ttl"><div class="ttl-gems">${gems.map((e,i)=>`<img src="${A(`assets/gems/gem_${e}.png`)}" style="--i:${i};top:${14+(i%3)*9}%" alt="" onerror="this.remove()">`).join('')}</div>
+   <div class="ttl-logo"><img src="${A('assets/title/logo.png')}" alt="Engmon" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ttl-logotxt',innerHTML:'Eng<span>mon</span><small>English Monsters</small>'}))"></div>
+   <div class="ttl-cast" id="tc"></div>
+   <button class="ttl-play" id="tp">▶ ${have?'Play!':'Start!'}</button><div class="ttl-tap">Tap to start</div></div>`;
+  const cast=$('#tc'),px=Math.max(70,Math.min(130,Math.round(H*.27)));
+  const base=have?S.pets.slice().sort((a,b)=>b.lv-a.lv).slice(0,3):[{line:'fire1',stage:1},{line:'water1',stage:1},{line:'nature1',stage:1}];
+  const hero=new Image();hero.className='ttl-hero';hero.style.height=Math.round(px*1.15)+'px';hero.src='assets/world/hero_boy_down_2.png';hero.onerror=()=>hero.remove();
+  const slots=[base[1],base[0],null,base[2]];
+  slots.forEach(q=>{if(!q&&!slots.includes(undefined)){cast.appendChild(hero);return}if(q)cast.appendChild(monsterEl(q.line,q.stage,px))});
+  $('#tp').onclick=()=>{beep('evo');S.coins=S.coins;go('home')};
 }
 
 /* ---------- STUDY ---------- */
@@ -96,7 +113,7 @@ async function runStage(w,i,items){
 /* ---------- BATTLE (단어/문장을 읽어서 공격) ---------- */
 function battle(){
   const p=activePet(),m=main();
-  if(!p){m.innerHTML='<div class="card center"><p>Hatch a monster first!</p><button class="btn" data-go="eggs">🥚 Eggs</button></div>';return}
+  if(!p){m.innerHTML='<div class="card center"><p>Awaken a monster first!</p><button class="btn" data-go="eggs">💎 Gems</button></div>';return}
   m.innerHTML='<div class="card center"><div class="h2">⚔️ Battle</div><p>Read words to attack!<br>Sentences = big damage!</p><button class="btn" id="bs">Start</button></div>';
   $('#bs').onclick=()=>runBattle(p);
 }
@@ -229,7 +246,7 @@ function hunt(){
   const m=main();
   m.innerHTML=`<div class="card center"><div class="h2">🎯 Catch!</div><p>Walk around the world, meet wild monsters and say<br><b>“Throw the ball!”</b> to catch them!</p><button class="btn" id="ex">🗺️ Explore the World</button></div>
    <div class="card"><div class="h2">My balls</div><div id="bl"></div><small>Open 🎁 chests in the world, or clear stages, battles and mazes to win balls!</small></div>`;
-  for(const k in BALLS){const b=BALLS[k],row=h(`<div class="row" style="margin:6px 0"><span style="font-size:28px">${b.e}</span><b class="sp">${b.name} ball ×${S.balls[k]}</b><button class="btn g" style="width:auto;margin:0;padding:8px 14px" ${S.coins>=b.price?'':'disabled'}>🪙 ${b.price}</button></div>`);
+  for(const k in BALLS){const b=BALLS[k],row=h(`<div class="row" style="margin:6px 0"><span style="display:inline-flex;width:38px;justify-content:center">${ballImg(k,34)}</span><b class="sp">${b.name} ball ×${S.balls[k]}</b><button class="btn g" style="width:auto;margin:0;padding:8px 14px" ${S.coins>=b.price?'':'disabled'}>🪙 ${b.price}</button></div>`);
     $('button',row).onclick=()=>{if(S.coins<b.price)return;S.coins-=b.price;S.balls[k]++;save();beep('ok');render()};$('#bl').appendChild(row)}
   $('#ex').onclick=()=>go('world');
 }
@@ -245,13 +262,13 @@ async function encounter(forceEl){
   const msg=t=>{$('#hm').textContent=t;narrate(t)};
   const wild=`A wild ${name} appears!`;msg(wild);Speech.speak(wild);await sleep(900);
   const pickBall=()=>new Promise(res=>{const bt=$('#bt');bt.innerHTML='';
-    for(const k in BALLS){if(S.balls[k]<=0)continue;const b=h(`<button class="tile" data-b="${k}" style="padding:8px 14px"><span class="big" style="font-size:30px">${BALLS[k].e}</span>${BALLS[k].name} ×${S.balls[k]}</button>`);b.onclick=()=>res(k);bt.appendChild(b)}
+    for(const k in BALLS){if(S.balls[k]<=0)continue;const b=h(`<button class="tile" data-b="${k}" style="padding:8px 14px"><span class="big" style="display:flex;justify-content:center">${ballImg(k,40)}</span>${BALLS[k].name} ×${S.balls[k]}</button>`);b.onclick=()=>res(k);bt.appendChild(b)}
     $('#run').onclick=()=>res(null);msg(`Tap a ball! (${tries} left)`)});
   while(tries>0&&!caught){
     const k=await pickBall();if(!k)break;
     $('#bt').innerHTML='';const item={s:`Throw the ${k} ball.`,e:BALLS[k].e,ko:`${BALLS[k].ko} 공을 던져!`};
     const r=await runChallenge(item);S.balls[k]--;save();tries--;
-    const ball=h(`<div class="ball">${BALLS[k].e}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
+    const ball=h(`<div class="ball">${ballImg(k,56)}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
     mon.style.transition='all .3s';mon.style.transform='scale(.1)';mon.style.opacity='0';await sleep(350);ball.classList.remove('fly');ball.classList.add('wobble');
     const chance=Math.min(.95,CATCH_BASE[rar.id]*BALLS[k].mult*(1-.15*(stage-1))+(r.wrong===0&&r.mode==='speak'?.1:0));
     const win=Math.random()<chance;const counts=['one','two','three'];
@@ -271,3 +288,6 @@ async function encounter(forceEl){
 
 /* ---------- 시작 ---------- */
 render();
+
+/* 가로 고정 시도 (안드로이드 크롬: 전체화면 + 가로 잠금 / 아이폰은 '옆으로 돌려 주세요' 안내 화면이 대신함) */
+(function(){let tried=false;addEventListener('pointerdown',async()=>{if(tried)return;tried=true;try{if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}})})();

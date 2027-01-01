@@ -73,7 +73,7 @@ function world(){
   const solid=(x,y)=>x<0||y<0||x>=WSIZE||y>=WSIZE||M.t[y][x]===TILE.BLOCK||M.t[y][x]===TILE.SHOP||M.t[y][x]===TILE.HOUSE;
   const opened=()=>new Set(W.opened);
   const hud=()=>{const b=M.bio[W.y][W.x],e=ELEMENTS[b];$('#wb').textContent=Math.hypot(W.x-WC,W.y-WC)<7?'🏘️ Engmon Town':(e?e.icon:'')+' '+BIO[b].n;
-    $('#wbl').textContent=Object.keys(BALLS).map(k=>BALLS[k].e+S.balls[k]).join('  ')+'  🎁'+Math.max(0,W.act.length-W.opened.filter(x=>W.act.includes(x)).length)};hud();
+    $('#wbl').innerHTML=Object.keys(BALLS).map(k=>`<span style="display:inline-flex;align-items:center;gap:2px">${ballImg(k,18)}${S.balls[k]}</span>`).join(' ')+' 🎁'+Math.max(0,W.act.length-W.opened.filter(x=>W.act.includes(x)).length)};hud();
   async function arrive(){
     const tt=M.t[W.y][W.x],id=W.y*WSIZE+W.x;W.steps++;hud();save();
     if(tt===TILE.CHEST&&W.act.includes(id)&&!W.opened.includes(id)){held=null;await openChest(id);return}
@@ -85,7 +85,7 @@ function world(){
     busy=false;const r=await runChallenge(item);busy=true;
     const roll=Math.random(),k=roll<.8?'red':roll<.97?'blue':'gold',n=k==='red'?(Math.random()<.2?2:1):1,coin=2+rnd(5);
     S.balls[k]+=n;S.coins+=coin;const cd=Math.random()<.25?1:0;S.candy=(S.candy||0)+cd;save();beep('evo');
-    const s=modal(`<div class="h2">🎁 You got!</div><div class="word long">${BALLS[k].e} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}${cd?' · 🍬 +1':''}</div><div id="cb"></div>`);
+    const s=modal(`<div class="h2">🎁 You got!</div><div class="word long" style="display:flex;align-items:center;justify-content:center;gap:8px">${ballImg(k,44)} ${BALLS[k].name} ball ×${n}</div><div class="ko">🪙 +${coin}${cd?' · 🍬 +1':''}</div><div id="cb"></div>`);
     const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('world')};$('#cb',s).appendChild(b);}
   function wild(){
     if(Object.values(S.balls).every(x=>x<=0)){toast('A wild monster! 😢 No balls — open 🎁 chests!');return}
@@ -99,15 +99,15 @@ function world(){
     const op=opened();
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const b=M.bio[y][x],k=M.t[y][x],X=x*T-ox,Y=y*T-oy,plaza=Math.hypot(x-WC,y-WC)<7;
-      const gI=wimg(plaza?'plaza':b+'_ground'+((x+y)%2+1));
+      const core=Math.hypot(x-WC,y-WC)<3.6,gI=wimg(core?'plaza':plaza?'town_grass':b+'_ground'+((x+y)%2+1))||(plaza?wimg('plaza'):null);
       if(gI)cx.drawImage(gI,X,Y,T+1,T+1);
       else{cx.fillStyle=plaza?'#bfe8a4':BIO[b].g;cx.fillRect(X,Y,T+1,T+1);if((x+y)%2){cx.fillStyle='rgba(0,0,0,.045)';cx.fillRect(X,Y,T+1,T+1)}cx.fillStyle='#000'}
       if(k===TILE.PATH){const pI=wimg('path');if(pI)cx.drawImage(pI,X,Y,T+1,T+1);else{cx.fillStyle='#e8d5b0';cx.fillRect(X,Y,T+1,T+1);cx.fillStyle='#dcc69a';cx.fillRect(X+T*.3,Y+T*.3,T*.12,T*.12);cx.fillStyle='#000'}}
       if(k===TILE.TALL){const tI=wimg(b+'_tall');if(tI)cx.drawImage(tI,X,Y,T+1,T+1);else{cx.fillStyle='rgba(40,140,60,.38)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.fillStyle='#000';cx.font=`${T*.6}px serif`;cx.fillText('🌿',X+T/2,Y+T/2+1)}}
       else if(k===TILE.BLOCK||M.deco[y][x]){
         const isB=k===TILE.BLOCK,nm=isB?b+'_block'+(((x*7+y*3)%2)+1):b+'_deco',oI=wimg(nm);
-        if(oI){const s=isB?T*1.08:T*.6;cx.drawImage(oI,X+(T-s)/2,Y+T-s+(isB?T*.04:-T*.1),s,s)}
-        else{cx.font=`${T*.78}px serif`;cx.fillText(M.deco[y][x],X+T/2,Y+T/2+2)}}
+        if(oI){if(isB)cx.drawImage(oI,X,Y,T+1,T+1);else{const s=T*.6;cx.drawImage(oI,X+(T-s)/2,Y+T-s-T*.1,s,s)}}
+        else if(!gI||isB){cx.font=`${T*.78}px serif`;cx.fillText(M.deco[y][x],X+T/2,Y+T/2+2)}}
       if(k===TILE.CHEST&&W.act.includes(y*WSIZE+x)){const o=op.has(y*WSIZE+x),cI=wimg(o?'chest_open':'chest'),bob=o?0:Math.sin(now/260+x)*2;
         if(cI)cx.drawImage(cI,X+T*.1,Y+T*.1+bob,T*.8,T*.8);else{cx.font=`${T*.7}px serif`;cx.globalAlpha=o?.3:1;cx.fillText(o?'📭':'🎁',X+T/2,Y+T/2+2+bob);cx.globalAlpha=1}}
       if(k===TILE.SHOP||k===TILE.HOUSE){const bI=wimg(k===TILE.SHOP?'shop':'house');if(bI)cx.drawImage(bI,X-T*.1,Y-T*.1,T*1.2,T*1.2);else{cx.font=`${T*.95}px serif`;cx.fillText(k===TILE.SHOP?'🏪':'🏠',X+T/2,Y+T/2)}}}
@@ -118,7 +118,7 @@ function world(){
     if(pet&&petImg.complete&&petImg.naturalWidth){const bob=Math.sin(now/180)*T*.04;cx.drawImage(petImg,tr[0]*T-ox+T/2-sc/2+shx,tr[1]*T-oy+T-sc*.98+bob,sc,sc)}
     else if(pet){cx.font=`${T*.7}px serif`;cx.fillText(ELEMENTS[pl.el].icon,tr[0]*T-ox+T/2+shx,tr[1]*T-oy+T/2)}
     cx.fillStyle='#000';const hk=wimg('hero_boy_down_1')?'boy':wimg('hero_girl_down_1')?'girl':null;
-    if(hk){const fr=moving?(stepT<.5?2:3):1,hI=wimg(`hero_${hk}_${fdir}_${fr}`)||wimg(`hero_${hk}_${fdir}_1`);if(hI){const hs=T*1.25;cx.drawImage(hI,px*T-ox+T/2-hs/2,py*T-oy+T-hs*.95,hs,hs)}}
+    if(hk){const fr=moving?(stepT<.5?1:3):2,hI=wimg(`hero_${hk}_${fdir}_${fr}`)||wimg(`hero_${hk}_${fdir}_1`);if(hI){const hs=T*1.25;cx.drawImage(hI,px*T-ox+T/2-hs/2,py*T-oy+T-hs*.95,hs,hs)}}
     else{cx.font=`${T*.9}px serif`;cx.save();cx.translate(px*T-ox+T/2,py*T-oy+T/2-(moving?Math.abs(Math.sin(stepT*Math.PI))*T*.12:0));cx.scale(face,1);cx.fillText('🧒',0,0);cx.restore()}
     cx.fillStyle='#000'}
   let last=performance.now();

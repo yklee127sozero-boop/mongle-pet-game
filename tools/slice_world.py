@@ -9,9 +9,11 @@ from scipy import ndimage as ndi
 root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');out=os.path.join(root,'assets/world');os.makedirs(out,exist_ok=True)
 BIO=['fire','sun','electric','wind','nature','water','moon','earth']
 L={}
-for b in BIO:L['world_'+b]=(3,2,[f'{b}_{n}' for n in ['ground1','ground2','tall','block1','block2','deco']])
+# 속성 월드 시트 (3열x2행, 세로 묶음): 1열=바닥 2종, 2열=풀숲 2종, 3열=장애물 2종  (행 우선 순서로 이름을 나열)
+for b in BIO:L['world_'+b]=(3,2,[f'{b}_{n}' for n in ['ground1','tall','block1','ground2','deco','block2']])
 L['sheet_gems']=(4,2,[f'gem_{b}' for b in ['fire','water','electric','wind','nature','earth','sun','moon']])
-L['world_common']=(3,2,['path','plaza','shop','house','chest','chest_open'])
+L['world_common']=(4,2,['path','plaza','town_grass','town_dirt','shop','house','chest','chest_open'])
+L['balls']=(3,1,['ball_red','ball_blue','ball_gold'])
 for g in ['boy','girl']:L['hero_'+g]=(3,4,[f'hero_{g}_{d}_{i}' for d in ['down','left','right','up'] for i in (1,2,3)])
 def cutout(rgb):
     a=rgb.astype(int);lab,_=ndi.label(a.min(2)>=238)
@@ -20,14 +22,25 @@ def cutout(rgb):
     al=np.where(fg,np.clip(d/2.0,0,1)*255,0);return np.dstack([rgb,al]).astype(np.uint8)
 for p in sys.argv[1:]:
     key=os.path.splitext(os.path.basename(p))[0]
+    if key in('title_bg','logo'):   # 타이틀 화면: 배경은 jpg, 로고는 투명 배경으로
+        td=os.path.join(root,'assets/title');os.makedirs(td,exist_ok=True);src=Image.open(p).convert('RGBA')
+        if key=='title_bg':
+            bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src);im=bg.convert('RGB');im.thumbnail((1600,1600),Image.LANCZOS);im.save(os.path.join(td,'title_bg.jpg'),quality=84,optimize=True)
+        else:
+            bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src);im=Image.fromarray(cutout(np.array(bg.convert('RGB'))));bb=im.getbbox();im=im.crop(bb);im.thumbnail((900,500),Image.LANCZOS);im.save(os.path.join(td,'logo.png'),optimize=True)
+        print('OK',key);continue
     if key not in L:print('skip',p);continue
-    cols,rows,names=L[key];im=Image.open(p).convert('RGB');W,H=im.size;cw,ch=W//cols,H//rows
+    cols,rows,names=L[key];src=Image.open(p).convert('RGBA');bg=Image.new('RGBA',src.size,(255,255,255,255));bg.alpha_composite(src);im=bg.convert('RGB');W,H=im.size;cw,ch=W//cols,H//rows
     for i,n in enumerate(names):
         c=im.crop(((i%cols)*cw,(i//cols)*ch,(i%cols+1)*cw,(i//cols+1)*ch))
+        if key.startswith('world_') and key!='world_common':   # 속성 월드: 전부 꽉 찬 타일 (테두리 솔기 제거)
+            m=max(3,cw//120);c.crop((m,m,cw-m,ch-m)).convert('RGBA').resize((256,256),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True);continue
+        if n.startswith('ball_'):
+            bd=os.path.join(root,'assets/balls');os.makedirs(bd,exist_ok=True);Image.fromarray(cutout(np.array(c))).resize((192,192),Image.LANCZOS).save(os.path.join(bd,n+'.png'),optimize=True);continue
         if n.startswith('gem_'):
             gd=os.path.join(root,'assets/gems');os.makedirs(gd,exist_ok=True);Image.fromarray(cutout(np.array(c))).resize((256,256),Image.LANCZOS).save(os.path.join(gd,n+'.png'),optimize=True);continue
-        ground=n.endswith(('ground1','ground2','tall','path','plaza'))
+        ground=n.endswith(('ground1','ground2','tall','path','plaza','town_grass','town_dirt'))
         if ground:c.convert('RGBA').resize((256,256),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True)   # 바닥은 꽉 찬 타일
-        else:Image.fromarray(cutout(np.array(c))).resize((256,256) if not n.startswith('hero') else (192,192),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True)
+        else:Image.fromarray(cutout(np.array(c))).resize((256,256),Image.LANCZOS).save(os.path.join(out,n+'.png'),optimize=True)
     print('OK',key,len(names))
 if len(sys.argv)<2:print(__doc__)

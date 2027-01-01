@@ -81,22 +81,77 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .st{grid-template-columns:62px 58px 1fr 34px!important}.tr{color:#1aa35a;font-style:normal;font-size:11px;margin-left:3px}
 .train{font-weight:800;color:#c77d00}
 
-/* ---------- 태블릿 가로 (넓은 화면) ---------- */
-@media (min-width:900px) and (min-height:560px){
-  #app{max-width:1120px}
+/* ---------- 가로 앱 (폰 + 태블릿) ---------- */
+#rot{display:none}
+@media (orientation:portrait){
+  #app{display:none}
+  #rot{display:flex;position:fixed;inset:0;z-index:9999;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+  #rot .ph{font-size:96px;animation:rotph 2.4s ease-in-out infinite;transform-origin:50% 60%}
+  #rot b{font-size:24px}#rot small{font-size:15px;opacity:.7;font-weight:700}
+}
+@keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:landscape){
+  #app{max-width:none;width:100%;display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  #hdr{grid-column:2;grid-row:1;padding:6px 14px 2px}
+  #title{font-size:18px}#coins{font-size:14px;padding:3px 10px}.ic{width:32px;height:32px}
+  #main{grid-column:2;grid-row:2;padding:4px 14px 10px}
+  #nav{grid-column:1;grid-row:1/3;grid-template-columns:1fr;grid-template-rows:repeat(7,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom)) 6px;box-shadow:3px 0 10px rgba(120,70,90,.1)}
+  #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;padding:0}
+  #nav button i{font-size:20px}
+  #main:not(.home):not(.world):not(.title)>*{max-width:820px;margin-left:auto;margin-right:auto}
+  /* 홈: 왼쪽 몬스터 카드 / 오른쪽 메뉴 */
+  #main.home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 16px;align-content:start}
+  #main.home>.card:first-child{grid-row:1/span 3;display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:10px;align-content:start;align-items:center;text-align:left}
+  #main.home>.card:first-child #pm{grid-row:1/span 5}
+  #main.home>.card:first-child #pm .mon{--px:128px!important}
+  #main.home>.card:first-child .ntag.l .nm{font-size:19px}#main.home>.card:first-child .ntag.l .sb{gap:4px}#main.home>.card:first-child .ntag.l{padding-right:12px;gap:6px}
+  #main.home>.card:first-child>*:not(#pm){grid-column:2}
+  #main.home>.card:first-child .tagrow{justify-content:flex-start;margin:0 0 6px}
+  #main.home>*{margin-top:0!important;margin-bottom:0!important}
+  #main.home>.card:last-child{grid-column:1/3}
+  /* 전투: 좌우 대결 */
+  #main.battle>.card:has(#em){display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-items:center}
+  #main.battle>.card:has(#em)>.msg{grid-column:1/3;grid-row:3;margin:0}
+  #main.battle>.card:has(#em)>.btn{grid-column:1/3;grid-row:4}
+  #main>.card:has(#wm){display:grid;grid-template-columns:1fr 1.1fr;gap:4px 16px;align-items:center}
+  #main>.card:has(#wm)>#wm{grid-column:1;grid-row:1/span 6;height:100%!important;min-height:240px}
+  #main>.card:has(#wm)>:not(#wm){grid-column:2}
+  #main.battle #em{min-height:110px!important}
+  #main.battle #em .mon{--px:104px!important}#main.battle #pm .mon{--px:100px!important}
+  /* 월드: 큰 지도 + 방향키 */
+  #main.world>.card{display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:start}
+  #main.world>.card>.row{grid-column:1/3}
+  #main.world #wc{grid-row:2/4;height:calc(100dvh - 108px)!important}
+  #main.world #dp{align-self:center;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,60px)}
+  #main.world .card>small{grid-column:2;align-self:start}
+  /* 목록은 더 넓게 */
+  #bx,#eg{grid-template-columns:repeat(4,1fr)}
+  [id^=dx-]{grid-template-columns:repeat(3,1fr)}
+  /* 팝업 */
+  #layer.mid .sheet{max-width:560px;max-height:94dvh;overflow-y:auto;padding:12px 16px}
+  #layer .sheet .pic{font-size:56px}
+  #layer .sheet{max-height:94dvh;overflow-y:auto}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #layer .sheet:has(#cw){display:grid;grid-template-columns:1fr 1.15fr;column-gap:14px;align-items:center;max-width:640px}
+  #layer .sheet:has(#cw)>.pic{grid-column:1;grid-row:1}#layer .sheet:has(#cw)>.word{grid-column:1;grid-row:2}#layer .sheet:has(#cw)>.ko{grid-column:1;grid-row:3}
+  #layer .sheet:has(#cw)>.msg{grid-column:2;grid-row:1}#layer .sheet:has(#cw)>#ca{grid-column:2;grid-row:2/4}
+  #main.battle .card{padding:8px}
+  #layer .sheet .pic{font-size:46px}.word{font-size:32px}.word.long{font-size:24px}
+  .card{padding:10px;margin:6px 0;border-radius:16px}
+  .btn{padding:9px 12px}
+}
+/* 태블릿 (큰 가로 화면) */
+@media (orientation:landscape) and (min-width:900px) and (min-height:560px){
+  #app{grid-template-columns:112px minmax(0,1fr);max-width:1280px;margin:0 auto}
   #title{font-size:24px}#coins{font-size:18px;padding:6px 14px}.ic{width:42px;height:42px;font-size:18px}
   #main{padding:8px 28px 18px}
-  #main:not(.home):not(.world)>*{max-width:680px;margin-left:auto;margin-right:auto}
-  #main.home{display:grid;grid-template-columns:1.05fr 1fr;gap:14px 20px;align-content:start}
-  #main.home>.card:first-child{grid-row:1/span 3}
-  #main.home>*{margin-top:0!important}
-  #main.world>.card{display:grid;grid-template-columns:1fr 230px;gap:12px;align-items:start}
-  #main.world>.card>.row{grid-column:1/3}
-  #main.world #wc{grid-row:2/4;height:min(68vh,640px)!important}
-  #main.world #dp{align-self:center;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,66px)}
-  #main.world .card>small{grid-column:2;align-self:start}
-  #nav{padding:8px 16px calc(10px + env(safe-area-inset-bottom))}#nav button{font-size:13px}#nav button i{font-size:28px}
-  .sheet{max-width:560px;margin:0 auto}
+  #nav button{font-size:12px}#nav button i{font-size:28px}
+  #main.home>.card:first-child{grid-template-columns:220px minmax(0,1fr)}
+  #main.home>.card:first-child #pm .mon{--px:220px!important}
+  #main.world #wc{height:min(72vh,680px)!important}
+  #main.world>.card{grid-template-columns:1fr 240px}
+  #main.world #dp{grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,66px)}
 }
 
 .mslot{margin:4px 0;display:flex;justify-content:center}
@@ -113,7 +168,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .ntag .en{color:color-mix(in srgb,var(--ec) 78%,#000);text-transform:uppercase;letter-spacing:.6px;font-size:10px}
 .ntag .lv{background:color-mix(in srgb,var(--ec) 16%,#fff);color:color-mix(in srgb,var(--ec) 70%,#000);border-radius:8px;padding:0 6px}
 .ntag .pips{display:inline-flex;gap:3px;margin-left:2px}.ntag .pips i{width:7px;height:7px;border-radius:50%;background:#e7dccf}.ntag .pips i.on{background:var(--ec)}
-.ntag .rr{margin-left:2px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#fff;background:var(--rc);border-radius:8px;padding:2px 7px;text-transform:uppercase}
+.ntag .rr{position:absolute;right:12px;top:-10px;box-shadow:0 2px 0 #0002;margin-left:2px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#fff;background:var(--rc);border-radius:8px;padding:2px 7px;text-transform:uppercase}
 .ntag.l{padding-right:18px}.ntag.l .nm{font-size:21px}.ntag.l .sb{font-size:12px}.ntag.l .pips i{width:9px;height:9px}
 .ntag.s{padding:3px 10px 3px 3px;gap:6px}.ntag.s .nm{font-size:13px}.ntag.s .sb{font-size:10px;margin-top:2px}.ntag.s .pips,.ntag.s .rr{display:none}
 .ntag.rt{flex-direction:row-reverse;padding:4px 4px 4px 14px;text-align:right}
@@ -122,3 +177,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .dexh{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;font-weight:900;font-size:17px;color:color-mix(in srgb,var(--ec) 70%,#000)}
 .dexh::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ec),transparent)}
 .tile .elb{position:absolute;left:4px;top:4px}
+
+/* ===== 타이틀 화면 ===== */
+#app.intro{display:block!important;max-width:none}
+.intro #hdr,.intro #nav{display:none!important}
+.intro #main{padding:0!important;height:100dvh;background:none;overflow:hidden}
+.ttl{position:relative;height:100dvh;overflow:hidden;
+ background:url(assets/title/title_bg.jpg) center/cover no-repeat,radial-gradient(circle at 78% 18%,#fff6b8 0 7%,transparent 7.5%),linear-gradient(#8fd6ff 0%,#dff4ff 52%,#b9ea8c 52.2%,#74c655 100%)}
+.ttl-gems img{position:absolute;width:clamp(34px,8vh,60px);left:calc(6% + var(--i)*11.5%);animation:tgem 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s);filter:drop-shadow(0 4px 3px #0002)}
+@keyframes tgem{50%{transform:translateY(-12px) rotate(6deg)}}
+.ttl-logo{position:absolute;left:0;right:0;top:4%;height:40%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ttl-logo img{max-height:100%;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 6px #3b2b3f33);animation:tlogo 3.2s ease-in-out infinite}
+@keyframes tlogo{50%{transform:scale(1.03)}}
+.ttl-logotxt{font-weight:900;font-size:min(22vh,120px);line-height:1;color:#ff7a4d;letter-spacing:2px;text-align:center;-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 6px 0 #c24a2a,0 10px 14px #3b2b3f55}
+.ttl-logotxt span{color:#3aa7ff;text-shadow:0 6px 0 #1f6fb8,0 10px 14px #3b2b3f55}
+.ttl-logotxt small{display:block;font-size:.2em;color:#3b2b3f;-webkit-text-stroke:0;text-shadow:none;letter-spacing:3px;margin-top:4px}
+.ttl-cast{position:absolute;left:0;right:0;bottom:22%;display:flex;align-items:flex-end;justify-content:center;gap:2%}
+.ttl-hero{filter:drop-shadow(0 4px 3px #0003)}
+.ttl-play{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);border:0;border-radius:999px;padding:12px 54px;font-weight:900;font-size:clamp(20px,5vh,30px);color:#fff;background:linear-gradient(#ffa0c0,#ff6f9f);box-shadow:0 6px 0 #d9527f,0 10px 16px #3b2b3f33;animation:tplay 1.6s ease-in-out infinite}
+.ttl-play:active{transform:translateX(-50%) translateY(3px);box-shadow:0 3px 0 #d9527f}
+@keyframes tplay{50%{transform:translateX(-50%) scale(1.05)}}
+.ttl-tap{position:absolute;left:0;right:0;bottom:1.5%;text-align:center;font-weight:800;font-size:12px;opacity:.6;letter-spacing:1px}
