@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engmon 이펙트 데모</title>
+<meta name="claude:search" content="Effects demo for a monster raising game: element attacks (fire, water, electric, wind, nature, earth, sun, moon) that fly from the player's monster to an enemy, hit sparks, heal, level up, evolution flash, catch stars, confetti and coins, all drawn with code particles on top of animated sprites.">
+<style>
+:root{--ink:#3b2b3f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1b1530;color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:10px}
+h1{font-size:19px;margin:4px 0 8px}
+#stage{position:relative;width:100%;aspect-ratio:1/.85;border-radius:18px;overflow:hidden;background:linear-gradient(#5a7bd8 0%,#9fd0ff 55%,#7fcf7a 55%,#4da64b 100%)}
+#shake{position:absolute;inset:0}
+.sp{position:absolute;width:42%;aspect-ratio:1}
+#me{left:2%;bottom:-2%}#foe{right:2%;bottom:14%;width:36%}
+.sp canvas{width:100%;height:100%}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fl{position:absolute;inset:0;opacity:0;pointer-events:none}
+.sec{font-size:12px;opacity:.7;margin:12px 0 6px;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:7px}
+.b{border:0;border-radius:13px;background:#ff8fb3;color:#fff;font-weight:900;font-size:14px;padding:11px 12px;box-shadow:0 3px 0 #d9658c}
+.b.e{background:#3a2f63;box-shadow:0 3px 0 #241c45}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✨ Engmon 이펙트 데모</h1>
+  <div id="stage">
+    <div id="shake"><div class="sp" id="me"></div><div class="sp" id="foe"></div></div>
+    <canvas id="fx"></canvas><div id="fl"></div>
+  </div>
+  <div class="sec">속성 공격 (내 몬스터 → 상대)</div><div class="bar" id="els"></div>
+  <div class="sec">상태 이펙트</div><div class="bar" id="st"></div>
+</div>
+<script src="sprite.js"></script><script src="fx.js"></script>
+<script>
+const st=document.getElementById('stage'),me=document.getElementById('me'),foe=document.getElementById('foe');
+FX.init(document.getElementById('fx'),{shake:document.getElementById('shake'),flash:document.getElementById('fl')});
+let A,B,stage=3;
+function mk(box,n,flip){box.innerHTML='';const im=new Image();im.onload=()=>{const s=AnimSprite.create(im,'fire1_s'+n,360);box.appendChild(s.cv);if(flip)s.cv.style.transform='scaleX(-1)';box._sp=s;if(box===me)A=s;else B=s};im.src='sprites/fire1_s'+n+'.png'}
+mk(me,stage,false);mk(foe,2,true);
+const pos=b=>{const r=b.getBoundingClientRect(),s=st.getBoundingClientRect();return [r.left-s.left+r.width/2,r.top-s.top+r.height*.5]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ELS=[['fire','🔥'],['water','💧'],['electric','⚡'],['wind','🌪️'],['nature','🌿'],['earth','🪨'],['sun','☀️'],['moon','🌙']];
+ELS.forEach(([k,i])=>{const b=document.createElement('button');b.className='b e';b.textContent=i+' '+k;b.onclick=async()=>{
+  A.play('attack');const a=pos(me),f=pos(foe);await sleep(180);
+  FX.shoot(k,a[0]+50,a[1]-10,f[0],f[1],()=>B.play('hurt'))};document.getElementById('els').appendChild(b)});
+const ACTS=[
+ ['💥 Hit',()=>{const f=pos(foe);FX.hit(f[0],f[1],false);B.play('hurt')}],
+ ['💢 Critical',()=>{const f=pos(foe);FX.hit(f[0],f[1],true);B.play('hurt')}],
+ ['💚 Heal',()=>{const a=pos(me);FX.heal(a[0],a[1]);A.play('happy');setTimeout(()=>A.play('idle'),1500)}],
+ ['⬆️ Level Up',()=>{const a=pos(me);FX.levelup(a[0],a[1]);A.play('hop')}],
+ ['🌟 Evolve',()=>{const a=pos(me);A.play('happy');FX.evolve(a[0],a[1],()=>{stage=stage%4+1;mk(me,stage,false)})}],
+ ['🎯 Catch!',()=>{const f=pos(foe);FX.catchStars(f[0],f[1]);B.play('hop')}],
+ ['🪙 Coins',()=>{const a=pos(me);FX.coins(a[0],a[1])}],
+ ['🎉 Win',()=>{FX.confetti();A.play('happy')}],
+ ['😴 Sleep',()=>{A.play('sleep');let n=0;const iv=setInterval(()=>{const a=pos(me);FX.sleepZ(a[0]+40,a[1]-60);if(++n>4)clearInterval(iv)},700)}]];
+ACTS.forEach(([t,fn])=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=fn;document.getElementById('st').appendChild(b)});
+</script>
+</body>
+</html>

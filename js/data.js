@@ -1,0 +1,71 @@
+/* ===== 속성 / 계열 / 레어도 / 상성 ===== */
+const ELEMENTS={
+ fire:{name:'Fire',icon:'🔥',color:'#ff7a4d'},water:{name:'Water',icon:'💧',color:'#3aa7ff'},
+ electric:{name:'Electric',icon:'⚡',color:'#f5c400'},wind:{name:'Wind',icon:'🌪️',color:'#7fd6c2'},
+ nature:{name:'Nature',icon:'🌿',color:'#4fc25a'},earth:{name:'Earth',icon:'🪨',color:'#b8823f'},
+ sun:{name:'Sun',icon:'☀️',color:'#ffb400'},moon:{name:'Moon',icon:'🌙',color:'#7a6cf0'}
+};
+// 이미지 경로: assets/monsters/{id}_s{1-4}.png  (없으면 임시 그림)
+const LINES=[
+ {id:'fire1',el:'fire',animal:'fox',names:['Ember','Cinder','Blazefox','Infernox']},
+ {id:'fire2',el:'fire',animal:'lizard-dragon',names:['Spark','Flare','Scorch','Pyrodrake']},
+ {id:'fire3',el:'fire',animal:'bird',names:['Torch','Flicker','Firehawk','Phoenix']},
+ {id:'water1',el:'water',animal:'otter',names:['Puddle','Splash','Tideotter','Tsunamo']},
+ {id:'water2',el:'water',animal:'fish-whale',names:['Bubble','Ripple','Wavefin','Leviathan']},
+ {id:'water3',el:'water',animal:'turtle',names:['Drip','Brook','Torrentle','Tidalord']},
+ {id:'electric1',el:'electric',animal:'cat-mouse',names:['Zap','Static','Voltcat','Thunderlynx']},
+ {id:'electric2',el:'electric',animal:'bat',names:['Buzz','Flash','Stormbat','Tempestrix']},
+ {id:'electric3',el:'electric',animal:'beetle-robot',names:['Fuse','Circuit','Dynamo','Megawatt']},
+ {id:'wind1',el:'wind',animal:'small bird',names:['Puff','Breeze','Gustwing','Zephyrion']},
+ {id:'wind2',el:'wind',animal:'rabbit',names:['Whisper','Gale','Skyhare','Cyclonix']},
+ {id:'wind3',el:'wind',animal:'dragonfly-bee',names:['Flutter','Swirl','Vortail','Hurricorn']},
+ {id:'nature1',el:'nature',animal:'fawn',names:['Sprout','Leafy','Fawnwood','Elderstag']},
+ {id:'nature2',el:'nature',animal:'bee-flower',names:['Bud','Bloom','Petalis','Florarch']},
+ {id:'nature3',el:'nature',animal:'frog-mushroom',names:['Spore','Moss','Shroomp','Mycolord']},
+ {id:'earth1',el:'earth',animal:'armadillo-mole',names:['Pebble','Rocky','Bouldrill','Terratan']},
+ {id:'earth2',el:'earth',animal:'golem',names:['Clay','Brick','Granite','Monolith']},
+ {id:'earth3',el:'earth',animal:'desert lizard-cactus',names:['Sand','Dune','Cactaur','Saharox']},
+ {id:'sun1',el:'sun',animal:'lion cub',names:['Sunny','Ray','Lionbeam','Solarion']},
+ {id:'sun2',el:'sun',animal:'butterfly-bird',names:['Dawn','Glow','Radiant','Helios']},
+ {id:'sun3',el:'sun',animal:'golden stag-cat',names:['Glint','Shine','Lumistag','Aurorix']},
+ {id:'moon1',el:'moon',animal:'rabbit-cat',names:['Moonie','Twilight','Lunacat','Selenix']},
+ {id:'moon2',el:'moon',animal:'owl',names:['Hoot','Dusk','Nightowl','Nocturnix']},
+ {id:'moon3',el:'moon',animal:'jellyfish-fox',names:['Glimmer','Starling','Nebulox','Cosmara']}
+];
+const STAGE_LV=[1,4,10,20];               // 1~4단계가 되는 레벨 (튜닝용)
+const STAGE_NAMES=['Baby','Child','Teen','Final'];
+const RARITY=[
+ {id:'common',name:'Common',w:70,mult:1,color:'#9aa5b1'},
+ {id:'rare',name:'Rare',w:22,mult:1.2,color:'#3aa7ff'},
+ {id:'epic',name:'Epic',w:7,mult:1.5,color:'#b05cf0'},
+ {id:'legendary',name:'Legendary',w:1,mult:2,color:'#ffb400'}
+];
+const CHART={fire:['nature'],nature:['earth'],earth:['electric'],electric:['water','wind'],water:['fire'],wind:['earth'],sun:['moon'],moon:['sun']};
+
+/* ===== 단어 월드 (5~7세 Pre-A1) : w=단어 / s=문장, e=그림(이모지 임시), ko=우리말 ===== */
+const WORLDS=[
+ {id:'animals',name:'Animal Land',icon:'🐾',items:[
+  {w:'cat',e:'🐱',ko:'고양이'},{w:'dog',e:'🐶',ko:'강아지'},{w:'pig',e:'🐷',ko:'돼지'},{w:'cow',e:'🐮',ko:'소'},{w:'hen',e:'🐔',ko:'암탉'},
+  {w:'fish',e:'🐟',ko:'물고기'},{w:'duck',e:'🦆',ko:'오리'},{w:'frog',e:'🐸',ko:'개구리'},{w:'bear',e:'🐻',ko:'곰'},{w:'lion',e:'🦁',ko:'사자'}]},
+ {id:'colors',name:'Color Park',icon:'🎨',items:[
+  {w:'red',e:'🔴',ko:'빨강'},{w:'blue',e:'🔵',ko:'파랑'},{w:'green',e:'🟢',ko:'초록'},{w:'yellow',e:'🟡',ko:'노랑'},
+  {w:'pink',e:'🩷',ko:'분홍'},{w:'black',e:'⚫',ko:'검정'},{w:'white',e:'⚪',ko:'하양'},{w:'orange',e:'🟠',ko:'주황'}]},
+ {id:'food',name:'Yummy Town',icon:'🍎',items:[
+  {w:'apple',e:'🍎',ko:'사과'},{w:'milk',e:'🥛',ko:'우유'},{w:'egg',e:'🥚',ko:'달걀'},{w:'rice',e:'🍚',ko:'밥'},{w:'bread',e:'🍞',ko:'빵'},
+  {w:'pizza',e:'🍕',ko:'피자'},{w:'cake',e:'🍰',ko:'케이크'},{w:'banana',e:'🍌',ko:'바나나'},{w:'grape',e:'🍇',ko:'포도'},{w:'candy',e:'🍬',ko:'사탕'}]},
+ {id:'numbers',name:'Number Hill',icon:'🔢',items:[
+  {w:'one',e:'1️⃣',ko:'하나'},{w:'two',e:'2️⃣',ko:'둘'},{w:'three',e:'3️⃣',ko:'셋'},{w:'four',e:'4️⃣',ko:'넷'},{w:'five',e:'5️⃣',ko:'다섯'},
+  {w:'six',e:'6️⃣',ko:'여섯'},{w:'seven',e:'7️⃣',ko:'일곱'},{w:'eight',e:'8️⃣',ko:'여덟'},{w:'nine',e:'9️⃣',ko:'아홉'},{w:'ten',e:'🔟',ko:'열'}]},
+ {id:'body',name:'Body Beach',icon:'🖐️',items:[
+  {w:'eye',e:'👁️',ko:'눈'},{w:'nose',e:'👃',ko:'코'},{w:'ear',e:'👂',ko:'귀'},{w:'mouth',e:'👄',ko:'입'},
+  {w:'hand',e:'✋',ko:'손'},{w:'foot',e:'🦶',ko:'발'},{w:'leg',e:'🦵',ko:'다리'},{w:'arm',e:'💪',ko:'팔'}]},
+ {id:'go',name:'Go Go Road',icon:'🧭',items:[
+  {w:'up',e:'⬆️',ko:'위로'},{w:'down',e:'⬇️',ko:'아래로'},{w:'left',e:'⬅️',ko:'왼쪽'},{w:'right',e:'➡️',ko:'오른쪽'},{w:'go',e:'🟢',ko:'가요'},{w:'stop',e:'🛑',ko:'멈춰요'}]},
+ {id:'talk',name:'Talk Tower',icon:'💬',items:[
+  {s:'I see a cat.',e:'👀🐱',ko:'나는 고양이를 봐요'},{s:'I like red.',e:'❤️🔴',ko:'나는 빨강이 좋아요'},
+  {s:'I have an apple.',e:'🙋🍎',ko:'나는 사과가 있어요'},{s:'It is a dog.',e:'🐶',ko:'그건 강아지예요'},
+  {s:'I am happy.',e:'😊',ko:'나는 행복해요'},{s:'I can jump.',e:'🦘',ko:'나는 점프할 수 있어요'},
+  {s:'I eat rice.',e:'🍚',ko:'나는 밥을 먹어요'},{s:'This is my nose.',e:'👃',ko:'이건 내 코예요'}]}
+];
+const STAGE_SIZE=5; // 한 스테이지에 나오는 문제 수
+const ALL_WORDS=WORLDS.flatMap(w=>w.items);

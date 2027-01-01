@@ -1,0 +1,270 @@
+/* 화면 구성과 게임 로직 */
+let screen='home',busy=false;
+const main=()=>$('#main');
+function go(name,arg){if(busy)return;screen=name;render(arg)}
+function render(arg){
+  $('#coins').textContent='🪙 '+S.coins;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
+  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'));
+  $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
+  main().scrollTop=0;({home,eggs,study,battle,dex,settings,maze,hunt})[screen](arg);
+  main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $('#title').textContent={home:'English Monsters',eggs:'Eggs',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Catch!'}[screen];
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- 공통: XP 지급 + 진화 연출 ---------- */
+async function reward(pet,base,mode){
+  const r=gainXP(pet,base*(mode==='speak'?1:.5));if(r.evolved)await showEvolve(pet,r.from);return r}
+function showEvolve(pet,from){return new Promise(async res=>{
+  const L=lineOf(pet.line);beep('evo');
+  const s=modal('<div class="h2">✨ Evolution! ✨</div><div id="ev"></div><div class="word long" id="en"></div><div class="ko" id="ek"></div><div id="eb"></div>');
+  const ev=$('#ev',s);ev.appendChild(monsterEl(pet.line,from,150));await sleep(1100);
+  ev.innerHTML='';const m=monsterEl(pet.line,pet.stage,170);m.classList.add('flash');ev.appendChild(m);
+  $('#en',s).textContent=L.names[pet.stage-1];$('#ek',s).textContent=STAGE_NAMES[pet.stage-1]+' form!';Speech.speak(L.names[pet.stage-1]);
+  const b=h('<button class="btn">OK!</button>');b.onclick=()=>{closeLayer();res()};$('#eb',s).appendChild(b)})}
+
+/* ---------- HOME ---------- */
+function home(){
+  const p=activePet(),m=main();
+  if(!p){m.innerHTML=`<div class="card center"><div class="h2">Welcome! 👋</div><p>You have ${S.eggs.length} egg${S.eggs.length===1?'':'s'}.<br>Read words aloud to hatch one!</p><button class="btn" data-go="eggs">🥚 Go to Eggs</button></div>`;return}
+  const L=lineOf(p.line),r=rarOf(p.rarity),el=ELEMENTS[L.el],nextLv=STAGE_LV[p.stage];
+  m.innerHTML=`<div class="card center"><div id="pm"></div><div class="h2" id="pn">${L.names[p.stage-1]} <span class="rar" style="background:${r.color}">${r.name}</span></div>
+   <div>${el.icon} ${el.name} · ${STAGE_NAMES[p.stage-1]} · Lv.${p.lv}</div>
+   <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small></div>
+   <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
+   <button class="btn b2" data-go="hunt">🎯 Catch!</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
+   <div class="card"><div class="h2">My Monsters</div><div class="row" id="team" style="flex-wrap:wrap"></div></div>`;
+  const mon=monsterEl(p.line,p.stage,190);mon.onclick=()=>{Speech.speak(L.names[p.stage-1]);toast('🔊 '+L.names[p.stage-1])};$('#pm').appendChild(mon);
+  S.pets.forEach((q,i)=>{const b=h(`<button class="tile" style="padding:6px;${i===S.active?'outline:3px solid #ff8fb3':''}"></button>`);
+    b.appendChild(monsterEl(q.line,q.stage,56));b.onclick=()=>{S.active=i;save();home()};$('#team').appendChild(b)});
+}
+
+/* ---------- EGGS ---------- */
+function eggs(){
+  const m=main(),canFree=S.lastFree!==todayStr();
+  m.innerHTML=`<div class="card"><div class="h2">Get an egg</div>
+   <button class="btn b2" id="free" ${canFree?'':'disabled'}>🎁 Free daily egg ${canFree?'':'(come back tomorrow)'}</button>
+   <button class="btn g" id="buy" ${S.coins>=20?'':'disabled'}>🪙 20 — Random egg</button></div>
+   <div class="h2">My eggs (${S.eggs.length})</div><div class="grid g2" id="eg"></div>
+   ${S.eggs.length?'<p class="center"><small>Tap an egg, then read 5 words to hatch it!</small></p>':''}`;
+  $('#free').onclick=()=>{S.lastFree=todayStr();S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
+  $('#buy').onclick=()=>{if(S.coins<20)return;S.coins-=20;S.eggs.push(newEgg());save();beep('win');toast('New egg! 🥚');render()};
+  S.eggs.forEach((e,i)=>{const r=rarOf(e.rarity),t=h(`<button class="tile"><span class="rar" style="background:${r.color}">${r.name}</span><div style="margin:6px 0" class="eslot"></div>${ELEMENTS[e.el].name}<small>Tap to hatch</small></button>`);
+    $('.eslot',t).appendChild(eggEl(e.el,e.rarity,70));t.onclick=()=>hatch(i);$('#eg').appendChild(t)});
+}
+async function hatch(i){
+  if(busy)return;busy=true;const egg=S.eggs[i],items=shuffle(ALL_WORDS.filter(x=>x.w)).slice(0,5);let done=0;
+  const m=main();
+  const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Hatching…</div><div id="he"></div><div class="h2 stars">${'🥚'.repeat(0)}${'●'.repeat(done)}${'○'.repeat(5-done)}</div><p>Read each word to crack the egg!</p></div>`;$('#he').appendChild(eggEl(egg.el,egg.rarity,130,true))};
+  paint();await sleep(500);
+  for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
+  const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
+  S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity};S.pets.push(pet);if(S.active<0)S.active=S.pets.length-1;
+  S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
+  const s=modal('<div class="h2">🐣 It hatched!</div><div id="hm"></div><div class="word long">'+L.names[0]+'</div><div class="ko">'+ELEMENTS[L.el].icon+' '+ELEMENTS[L.el].name+' · '+rarOf(egg.rarity).name+'</div><div id="hb"></div>');
+  $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
+  const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
+}
+
+/* ---------- STUDY ---------- */
+const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+function study(wid){
+  const m=main();
+  if(!wid){
+    m.innerHTML='<div class="grid g2" id="wg"></div><button class="btn b2" data-go="maze" style="margin-top:12px">🧭 Maze Escape</button>';
+    WORLDS.forEach(w=>{const n=chunk(w.items,STAGE_SIZE).length,st=chunk(w.items,STAGE_SIZE).reduce((a,_,i)=>a+(S.stars[w.id+'-'+i]||0),0);
+      const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
+    return}
+  const w=WORLDS.find(x=>x.id===wid);
+  m.innerHTML=`<div class="card center"><div style="font-size:44px">${w.icon}</div><div class="h2">${w.name}</div></div><div class="grid" id="sg"></div>`;
+  chunk(w.items,STAGE_SIZE).forEach((items,i)=>{const s=S.stars[wid+'-'+i]||0;
+    const t=h(`<button class="btn ${i%2?'b2':''}">Stage ${i+1} &nbsp; <span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`);t.onclick=()=>runStage(w,i,items);$('#sg').appendChild(t)});
+}
+async function runStage(w,i,items){
+  const pet=activePet();if(!pet){toast('Hatch a monster first! 🥚');go('eggs');return}
+  busy=true;let perfect=0;
+  for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;await reward(pet,it.s?15:5,r.mode)}
+  const stars=perfect>=items.length?3:perfect>=Math.ceil(items.length/2)?2:1,key=w.id+'-'+i,coins=stars*3;
+  S.stars[key]=Math.max(S.stars[key]||0,stars);S.coins+=coins;S.balls.red++;save();toast('+1 🔴 ball');beep('win');busy=false;
+  const s=modal(`<div class="h2">Stage clear!</div><div style="font-size:44px" class="stars">${'⭐'.repeat(stars)}</div><p>+${coins} 🪙</p><div id="rb"></div>`);
+  const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('study',w.id)};$('#rb',s).appendChild(b);
+}
+
+/* ---------- BATTLE (단어/문장을 읽어서 공격) ---------- */
+function battle(){
+  const p=activePet(),m=main();
+  if(!p){m.innerHTML='<div class="card center"><p>Hatch a monster first!</p><button class="btn" data-go="eggs">🥚 Eggs</button></div>';return}
+  m.innerHTML='<div class="card center"><div class="h2">⚔️ Battle</div><p>Read words to attack!<br>Sentences = big damage!</p><button class="btn" id="bs">Start</button></div>';
+  $('#bs').onclick=()=>runBattle(p);
+}
+async function runBattle(p){
+  busy=true;const pl=lineOf(p.line),el=ELEMENTS[pl.el];
+  const eL=LINES[rnd(LINES.length)],eStage=Math.max(1,Math.min(4,p.stage-rnd(2))),eEl=ELEMENTS[eL.el];
+  let eHP=6,pHP=3;const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
+  const m=main();
+  m.innerHTML=`<div class="card center"><div class="row"><b id="en">${eL.names[eStage-1]} ${eEl.icon}</b><span class="sp"></span><span id="ehp"></span></div><div id="em" style="min-height:150px"></div>
+   <div class="msg" id="bm">${adv?'Super effective! 💥':weak?'Tough enemy… 😬':'A wild monster appeared!'}</div>
+   <div id="pm"></div><div class="row"><b>${pl.names[p.stage-1]} ${el.icon}</b><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
+  const em=monsterEl(eL.id,eStage,130),pm=monsterEl(p.line,p.stage,110);$('#em').appendChild(em);$('#pm').appendChild(pm);
+  const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,6-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(3-pHP)};hud();
+  const bm=t=>$('#bm').textContent=t;
+  await new Promise(done=>{$('#atk').onclick=async()=>{
+    const btn=$('#atk');btn.disabled=true;
+    const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
+    const r=await runChallenge(item);
+    if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
+      const dmg=(sentence?3:1)+(adv?1:0);eHP-=dmg;pm.classList.add('atk');await sleep(300);em.classList.add('hit');beep('win');bm(`Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
+    }else{pHP--;pm.classList.add('hit');beep('bad');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
+    hud();await reward(p,item.s?6:2,r.mode);
+    if(eHP<=0||pHP<=0)return done();btn.disabled=false};
+  });
+  const win=eHP<=0,coins=win?8:2;S.coins+=coins;if(win)S.balls.red++;save();busy=false;beep(win?'win':'bad');
+  const s=modal(`<div class="h2">${win?'🎉 You win!':'Good try! 💪'}</div><p>+${coins} 🪙</p><div id="rb"></div>`);
+  const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('home')};$('#rb',s).appendChild(b);
+  if(win){const r=gainXP(p,20);if(r.evolved){closeLayer();await showEvolve(p,r.from);go('home')}}
+}
+
+/* ---------- DEX ---------- */
+function dex(){
+  const m=main();let html='';
+  for(const k in ELEMENTS){html+=`<div class="h2">${ELEMENTS[k].icon} ${ELEMENTS[k].name}</div><div class="grid g3" id="dx-${k}"></div>`}
+  m.innerHTML=html;
+  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:2px"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}</small></button>`);
+    const row=$('.row',t);for(let st=1;st<=4;st++)row.appendChild(monsterEl(L.id,st,st===4?30:28,{sil:st>got}));
+    t.onclick=()=>{if(!got){toast('Not found yet 🔒');return}Speech.speak(L.names[got-1]);toast('🔊 '+L.names[got-1])};$('#dx-'+L.el).appendChild(t)});
+}
+
+/* ---------- SETTINGS ---------- */
+function settings(){
+  const m=main(),st=S.settings,known=Object.values(S.stats).filter(x=>x.ok>0).length;
+  m.innerHTML=`<div class="card"><div class="h2">Parent zone</div>
+   <div class="row"><span class="sp">🇰🇷 Show Korean hints</span><button class="btn g" id="t1" style="width:auto;margin:0;padding:8px 16px">${st.ko?'On':'Off'}</button></div>
+   <div class="row" style="margin-top:8px"><span class="sp">🎤 Speech recognition ${Speech.supported?'':'(not supported here)'}</span><button class="btn g" id="t2" style="width:auto;margin:0;padding:8px 16px">${st.speech&&Speech.supported?'On':'Off'}</button></div>
+   <div class="row" style="margin-top:8px"><span class="sp">🔊 Sound effects</span><button class="btn g" id="t3" style="width:auto;margin:0;padding:8px 16px">${st.sound?'On':'Off'}</button></div></div>
+   <div class="card"><div class="h2">Progress</div><p>Words read correctly: <b>${known}</b> / ${ALL_WORDS.length}<br>Monsters: <b>${S.pets.length}</b> · Dex: <b>${Object.values(S.dex).filter(Boolean).length}</b> / ${LINES.length} lines</p></div>
+   <button class="btn g" id="rs">Reset all data</button>`;
+  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};
+  let sure=false;$('#rs').onclick=()=>{if(!sure){sure=true;$('#rs').textContent='Tap again to erase everything';return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();go('home')};
+}
+
+/* ---------- MAZE ESCAPE : Up / Down / Left / Right ---------- */
+const DIRS={up:{dx:0,dy:-1,e:'⬆️',ko:'위로',o:'n'},down:{dx:0,dy:1,e:'⬇️',ko:'아래로',o:'s'},left:{dx:-1,dy:0,e:'⬅️',ko:'왼쪽',o:'w'},right:{dx:1,dy:0,e:'➡️',ko:'오른쪽',o:'e'}};
+function genMaze(n){
+  const g=Array.from({length:n},()=>Array.from({length:n},()=>({n:0,s:0,e:0,w:0,v:0})));const st=[[0,0]];g[0][0].v=1;
+  while(st.length){const [x,y]=st[st.length-1],nb=shuffle(Object.entries(DIRS)).filter(([k,d])=>{const a=x+d.dx,b=y+d.dy;return a>=0&&b>=0&&a<n&&b<n&&!g[b][a].v});
+    if(!nb.length){st.pop();continue}const [k,d]=nb[0],a=x+d.dx,b=y+d.dy,opp={n:'s',s:'n',e:'w',w:'e'};g[y][x][d.o]=1;g[b][a][opp[d.o]]=1;g[b][a].v=1;st.push([a,b])}
+  return g}
+function bfsNext(g,n,from){ // 출구까지 최단 경로의 다음 방향
+  const q=[[from.x,from.y,null]],seen={[from.x+','+from.y]:1},prev={};
+  while(q.length){const [x,y]=q.shift();if(x===n-1&&y===n-1){let k=x+','+y,path=[];while(prev[k]){path.unshift(prev[k].dir);k=prev[k].from}return path}
+    for(const [k,d] of Object.entries(DIRS)){if(!g[y][x][d.o])continue;const a=x+d.dx,b=y+d.dy,key=a+','+b;if(seen[key])continue;seen[key]=1;prev[key]={from:x+','+y,dir:k};q.push([a,b])}}
+  return []}
+/* 미로 타일 이미지: assets/maze/maze_{wall,wall2,floor,floor2,start,exit}.png (없으면 임시 그림) */
+const MZI={};
+function mazeImg(name){let im=MZI[name];if(!im){im=new Image();im.ok=0;im.onload=()=>{im.ok=1;if(MZI.redraw)MZI.redraw()};im.onerror=()=>{im.ok=0};im.src=`assets/maze/maze_${name}.png`;MZI[name]=im}return im}
+function maze(){
+  const m=main(),p=activePet(),n=Math.min(6,S.mazeN||4);let mode='free';
+  const g=genMaze(n),pos={x:0,y:0},W=Math.min(330,innerWidth-48),N2=2*n+1,c=W/N2;
+  const pickups=[],words=shuffle(ALL_WORDS.filter(x=>x.w)).slice(0,3);
+  for(const w of words){let x,y;do{x=rnd(n);y=rnd(n)}while((x===0&&y===0)||(x===n-1&&y===n-1)||pickups.some(q=>q.x===x&&q.y===y));pickups.push({x,y,w})}
+  let moves=0,opt=bfsNext(g,n,pos).length,locked=false;
+  m.innerHTML=`<div class="card center"><div class="row" style="justify-content:center;gap:8px"><button class="btn g" id="m1" style="width:auto;margin:0;padding:8px 14px">🧭 Free</button><button class="btn g" id="m2" style="width:auto;margin:0;padding:8px 14px">🗣️ Follow words</button></div>
+   <div class="word" id="md" style="min-height:52px;margin-top:6px"></div><div class="ko" id="mk"></div>
+   <div style="position:relative;width:${W}px;height:${W}px;margin:6px auto"><canvas id="mc" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px;border-radius:14px"></canvas><div id="mo"></div></div>
+   <div class="msg" id="mm">Reach the ⭐!</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto" id="dp"></div>
+   ${Speech.supported&&S.settings.speech?'<button class="btn mic" id="mic">🎤 Say Up, Down, Left or Right!</button>':''}</div>`;
+  const cv=$('#mc'),ctx=cv.getContext('2d');ctx.scale(2,2);
+  // 블록형 타일 지도: 벽=1 / 길=0
+  const open=Array.from({length:N2},()=>Array(N2).fill(0));
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const cl=g[y][x];open[2*y+1][2*x+1]=1;if(cl.e)open[2*y+1][2*x+2]=1;if(cl.s)open[2*y+2][2*x+1]=1}
+  const hash=(x,y)=>(x*7+y*13+x*y)%5;
+  function tileImg(name,x,y,w){const im=mazeImg(name);if(im.ok){ctx.drawImage(im,x,y,w,w);return true}return false}
+  function drawMaze(){
+    for(let ty=0;ty<N2;ty++)for(let tx=0;tx<N2;tx++){const X=tx*c,Y=ty*c,hs=hash(tx,ty);
+      if(open[ty][tx]){ if(!tileImg(hs===0?'floor2':'floor',X,Y,c+.5)){ctx.fillStyle='#f6e7c8';ctx.fillRect(X,Y,c+.5,c+.5);ctx.fillStyle='#ecd5a8';ctx.beginPath();ctx.arc(X+c*(.3+.1*hs),Y+c*.6,c*.07,0,7);ctx.fill()} }
+      else{ if(!tileImg(hs<2?'wall2':'wall',X,Y,c+.5)){ctx.fillStyle='#4fb560';ctx.beginPath();ctx.roundRect(X+1,Y+1,c-2,c-2,c*.25);ctx.fill();ctx.strokeStyle='#2f8a45';ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle='#7fd88a';ctx.beginPath();ctx.arc(X+c*.32,Y+c*.32,c*.1,0,7);ctx.arc(X+c*.66,Y+c*.6,c*.08,0,7);ctx.fill()} }}
+    const sx=1*c,sy=1*c,ex=(2*n-1)*c;
+    if(!tileImg('start',sx,sy,c)){ctx.fillStyle='rgba(107,188,255,.45)';ctx.beginPath();ctx.arc(sx+c/2,sy+c/2,c*.42,0,7);ctx.fill()}
+    if(!tileImg('exit',ex,ex,c)){ctx.font=`${c*.85}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('⭐',ex+c/2,ex+c/2+1)}
+  }
+  MZI.redraw=drawMaze;['wall','wall2','floor','floor2','start','exit'].forEach(mazeImg);drawMaze();
+  const mo=$('#mo');mo.style.cssText='position:absolute;inset:0;pointer-events:none';
+  const place=(el,cx,cy,scale)=>{const bs=c*scale,mid=(2*cx+1)*c+c/2;el.style.cssText=`position:absolute;left:${mid-bs/2}px;top:${mid-bs/2+(cy-cx)*2*c}px;width:${bs}px;height:${bs}px;display:flex;align-items:center;justify-content:center;font-size:${bs*.8}px;transition:left .2s,top .2s`};
+  const pk=pickups.map(q=>{const d=h('<div><img alt="" style="width:100%;height:100%;object-fit:contain" src="assets/icons/gift.png"></div>');
+    d.firstChild.onerror=()=>{d.textContent='🎁'};place(d,q.x,q.y,1);mo.appendChild(d);return d});
+  const pm=h('<div></div>');place(pm,0,0,1.6);const pet=p?monsterEl(p.line,p.stage,c*1.6):h(`<div style="font-size:${c*1.2}px">🐣</div>`);pm.appendChild(pet);mo.appendChild(pm);
+  const msg=t=>$('#mm').textContent=t;
+  const nextHint=()=>{if(mode!=='follow'){$('#md').textContent='';$('#mk').textContent='';return}const path=bfsNext(g,n,pos);if(!path.length)return;const d=path[0];$('#md').textContent='Go '+d.toUpperCase()+'!';$('#mk').textContent=S.settings.ko?DIRS[d].ko:'';Speech.speak('Go '+d)};
+  const setMode=k=>{mode=k;$('#m1').style.outline=k==='free'?'3px solid #ff8fb3':'';$('#m2').style.outline=k==='follow'?'3px solid #ff8fb3':'';msg(k==='free'?'Choose your way!':'Follow the words!');nextHint()};
+  $('#m1').onclick=()=>setMode('free');$('#m2').onclick=()=>setMode('follow');
+  async function move(k){
+    if(locked)return;const d=DIRS[k],cl=g[pos.y][pos.x];
+    if(mode==='follow'){const need=bfsNext(g,n,pos)[0];if(k!==need){beep('bad');msg('Not that way! Try '+need.toUpperCase());return}}
+    Speech.speak(k,.9);$('#md').textContent=k.toUpperCase()+'!';$('#mk').textContent=S.settings.ko?d.ko:'';
+    if(!cl[d.o]){beep('bad');msg('Wall! 🧱');pm.classList.add('hit');setTimeout(()=>pm.classList.remove('hit'),400);return}
+    pos.x+=d.dx;pos.y+=d.dy;moves++;place(pm,pos.x,pos.y,1.6);beep('tap');
+    const qi=pickups.findIndex(q=>q.x===pos.x&&q.y===pos.y);
+    if(qi>=0){locked=true;const q=pickups.splice(qi,1)[0];pk.splice(qi,1)[0].remove();await sleep(250);const r=await runChallenge(q.w);if(p)await reward(p,5,r.mode);locked=false}
+    if(pos.x===n-1&&pos.y===n-1){locked=true;const stars=moves<=opt+2?3:moves<=opt*1.6?2:1,coins=3+stars*2;S.coins+=coins;S.balls.red++;S.mazeN=Math.min(6,n+1);save();beep('win');
+      if(p)await reward(p,20,'speak');const s=modal(`<div class="h2">🎉 Escaped!</div><div class="stars" style="font-size:44px">${'⭐'.repeat(stars)}</div><p>${moves} moves · +${coins} 🪙 · +1 🔴</p><div id="rb"></div>`);
+      const b=h('<button class="btn">Next maze</button>');b.onclick=()=>{closeLayer();render()};$('#rb',s).appendChild(b);return}
+    nextHint();
+  }
+  [['','up',''],['left','','right'],['','down','']].flat().forEach(k=>{if(!k){$('#dp').appendChild(h('<div></div>'));return}const b=h(`<button class="tile" style="padding:10px 4px"><span class="big" style="font-size:28px">${DIRS[k].e}</span>${k.charAt(0).toUpperCase()+k.slice(1)}</button>`);b.onclick=()=>move(k);$('#dp').appendChild(b)});
+  const mic=$('#mic');if(mic)mic.onclick=async()=>{mic.classList.add('on');msg('Listening…');const r=await Speech.listen(4000);mic.classList.remove('on');
+    if(r.ok){for(const a of r.alts){const t=Speech.norm(a).split(' ');const hit=Object.keys(DIRS).find(k=>t.some(x=>Speech.eq(x,k)));if(hit){move(hit);return}}msg('Say: Up, Down, Left or Right')}else msg('I could not hear. Try again!')};
+  setMode('free');
+}
+
+/* ---------- CATCH! : "Throw the ball!" 이라고 말해서 야생 몬스터 잡기 ---------- */
+const BALLS={red:{e:'🔴',name:'Red',mult:1,price:5,ko:'빨간'},blue:{e:'🔵',name:'Blue',mult:1.5,price:15,ko:'파란'},gold:{e:'🟡',name:'Gold',mult:2.5,price:40,ko:'금색'}};
+const CATCH_BASE={common:.6,rare:.4,epic:.25,legendary:.12};
+function hunt(){
+  const m=main();
+  m.innerHTML=`<div class="card center"><div class="h2">🎯 Catch!</div><p>Find wild monsters and say<br><b>“Throw the ball!”</b> to catch them!</p><button class="btn" id="ex">🌿 Explore</button></div>
+   <div class="card"><div class="h2">My balls</div><div id="bl"></div><small>Clear stages, battles and mazes to win 🔴 balls!</small></div>`;
+  for(const k in BALLS){const b=BALLS[k],row=h(`<div class="row" style="margin:6px 0"><span style="font-size:28px">${b.e}</span><b class="sp">${b.name} ball ×${S.balls[k]}</b><button class="btn g" style="width:auto;margin:0;padding:8px 14px" ${S.coins>=b.price?'':'disabled'}>🪙 ${b.price}</button></div>`);
+    $('button',row).onclick=()=>{if(S.coins<b.price)return;S.coins-=b.price;S.balls[k]++;save();beep('ok');render()};$('#bl').appendChild(row)}
+  $('#ex').onclick=encounter;
+}
+async function encounter(){
+  if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
+  busy=true;const pet=activePet(),L=LINES[rnd(LINES.length)],stage=1+rnd(Math.min(3,(pet?pet.stage:1)+1)),rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
+  let tries=3,caught=false;const m=main();
+  m.innerHTML=`<div class="card center"><div class="row"><b>${el.icon} ${name}</b><span class="sp"></span><span class="rar" style="background:${rar.color}">${rar.name}</span></div>
+   <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+   <div class="msg" id="hm"></div><div class="ko" id="hk"></div><div class="row" style="justify-content:center;gap:8px" id="bt"></div>
+   <button class="btn g" id="run">🏃 Run away</button></div>`;
+  const wm=$('#wm'),mon=monsterEl(L.id,stage,150);wm.appendChild(mon);
+  const msg=t=>$('#hm').textContent=t;
+  const wild=`A wild ${name} appears!`;msg(wild);Speech.speak(wild);await sleep(900);
+  const pickBall=()=>new Promise(res=>{const bt=$('#bt');bt.innerHTML='';
+    for(const k in BALLS){if(S.balls[k]<=0)continue;const b=h(`<button class="tile" data-b="${k}" style="padding:8px 14px"><span class="big" style="font-size:30px">${BALLS[k].e}</span>${BALLS[k].name} ×${S.balls[k]}</button>`);b.onclick=()=>res(k);bt.appendChild(b)}
+    $('#run').onclick=()=>res(null);msg(`Tap a ball! (${tries} left)`)});
+  while(tries>0&&!caught){
+    const k=await pickBall();if(!k)break;
+    $('#bt').innerHTML='';const item={s:`Throw the ${k} ball.`,e:BALLS[k].e,ko:`${BALLS[k].ko} 공을 던져!`};
+    const r=await runChallenge(item);S.balls[k]--;save();tries--;
+    const ball=h(`<div class="ball">${BALLS[k].e}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
+    mon.style.transition='all .3s';mon.style.transform='scale(.1)';mon.style.opacity='0';await sleep(350);ball.classList.remove('fly');ball.classList.add('wobble');
+    const chance=Math.min(.95,CATCH_BASE[rar.id]*BALLS[k].mult*(1-.12*(stage-1))+(r.wrong===0&&r.mode==='speak'?.1:0));
+    const win=Math.random()<chance;const counts=['one','two','three'];
+    for(let i=0;i<3;i++){msg(counts[i]+'…');Speech.speak(counts[i]);await sleep(800);if(!win&&i===2)break}
+    ball.remove();
+    if(win){caught=true;break}
+    mon.style.transform='';mon.style.opacity='1';beep('bad');msg(tries>0?'Oh no! It broke free!':'');await sleep(900);
+  }
+  busy=false;
+  if(!caught){msg(tries<=0?'The monster ran away…':'You ran away.');await sleep(900);go('hunt');return}
+  const pet2={id:Date.now().toString(36),line:L.id,stage,lv:STAGE_LV[stage-1],xp:0,rarity:rar.id};S.pets.push(pet2);if(S.active<0)S.active=S.pets.length-1;
+  S.dex[L.id]=Math.max(S.dex[L.id]||0,stage);save();beep('evo');
+  const s=modal(`<div class="h2">🎉 Gotcha!</div><div id="cm2"></div><div class="word long">${name}</div><div class="ko">${el.icon} ${el.name} · ${rar.name}</div><div id="cb"></div>`);
+  $('#cm2',s).appendChild(monsterEl(L.id,stage,150));Speech.speak(`Gotcha! ${name}`);
+  const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();go('home')};$('#cb',s).appendChild(b);
+}
+
+/* ---------- 시작 ---------- */
+render();
