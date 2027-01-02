@@ -228,19 +228,21 @@ function bfsNext(g,n,from){ // 출구까지 최단 경로의 다음 방향
   return []}
 /* 미로 타일 이미지: assets/maze/maze_{wall,wall2,floor,floor2,start,exit}.png (없으면 임시 그림) */
 const MZI={};
-function mazeImg(name){let im=MZI[name];if(!im){im=new Image();im.ok=0;im.onload=()=>{im.ok=1;if(MZI.redraw)MZI.redraw()};im.onerror=()=>{im.ok=0};im.src=`assets/maze/maze_${name}.png`;MZI[name]=im}return im}
+let MZT='nature';
+const MZMAP=n=>({floor:`assets/world/${MZT}_ground1.png`,floor2:`assets/world/${MZT}_ground2.png`,wall:`assets/world/${MZT}_tall.png`,wall2:`assets/world/${MZT}_block1.png`,start:'',exit:''}[n]||`assets/maze/maze_${n}.png`);
+function mazeImg(name){let im=MZI[name];if(!im){im=new Image();im.ok=0;im.onload=()=>{im.ok=1;if(MZI.redraw)MZI.redraw()};im.onerror=()=>{im.ok=0};im.src=MZMAP(name);MZI[name]=im}return im}
 function maze(){
+  MZT=['nature','sun','electric','moon','wind','earth','fire','water'][rnd(8)];for(const k in MZI)if(k!=='redraw')delete MZI[k];
   const m=main(),p=activePet(),n=Math.min(6,S.mazeN||4);let mode='free';
-  const g=genMaze(n),pos={x:0,y:0},W=Math.min(330,innerWidth-48),N2=2*n+1,c=W/N2;
+  const g=genMaze(n),pos={x:0,y:0},W=(innerWidth>innerHeight)?Math.max(150,Math.min(360,innerHeight-62)):Math.min(330,innerWidth-48),N2=2*n+1,c=W/N2;
   const pickups=[],words=shuffle(ALL_WORDS.filter(x=>x.w)).slice(0,3);
   for(const w of words){let x,y;do{x=rnd(n);y=rnd(n)}while((x===0&&y===0)||(x===n-1&&y===n-1)||pickups.some(q=>q.x===x&&q.y===y));pickups.push({x,y,w})}
   let moves=0,opt=bfsNext(g,n,pos).length,locked=false;
-  m.innerHTML=`<div class="card center"><div class="row" style="justify-content:center;gap:8px"><button class="btn g" id="m1" style="width:auto;margin:0;padding:8px 14px">🧭 Free</button><button class="btn g" id="m2" style="width:auto;margin:0;padding:8px 14px">🗣️ Follow words</button></div>
+  m.innerHTML=`<div class="card center mz"><div class="mz-l"><div style="position:relative;width:${W}px;height:${W}px;margin:6px auto"><canvas id="mc" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px;border-radius:14px"></canvas><div id="mo"></div></div></div><div class="mz-r"><div class="row" style="justify-content:center;gap:8px"><button class="btn g" id="m1" style="width:auto;margin:0;padding:8px 14px">🧭 Free</button><button class="btn g" id="m2" style="width:auto;margin:0;padding:8px 14px">🗣️ Follow words</button></div>
    <div class="word" id="md" style="min-height:52px;margin-top:6px"></div><div class="ko" id="mk"></div>
-   <div style="position:relative;width:${W}px;height:${W}px;margin:6px auto"><canvas id="mc" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px;border-radius:14px"></canvas><div id="mo"></div></div>
    <div class="msg" id="mm">Reach the ⭐!</div>
    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto" id="dp"></div>
-   ${Speech.supported&&S.settings.speech?'<button class="btn mic" id="mic">🎤 Say Up, Down, Left or Right!</button>':''}</div>`;
+   ${Speech.supported&&S.settings.speech?'<button class="btn mic" id="mic">🎤 Say Up, Down, Left or Right!</button>':''}</div></div>`;
   const cv=$('#mc'),ctx=cv.getContext('2d');ctx.scale(2,2);
   // 블록형 타일 지도: 벽=1 / 길=0
   const open=Array.from({length:N2},()=>Array(N2).fill(0));
@@ -250,7 +252,7 @@ function maze(){
   function drawMaze(){
     for(let ty=0;ty<N2;ty++)for(let tx=0;tx<N2;tx++){const X=tx*c,Y=ty*c,hs=hash(tx,ty);
       if(open[ty][tx]){ if(!tileImg(hs===0?'floor2':'floor',X,Y,c+.5)){ctx.fillStyle='#f6e7c8';ctx.fillRect(X,Y,c+.5,c+.5);ctx.fillStyle='#ecd5a8';ctx.beginPath();ctx.arc(X+c*(.3+.1*hs),Y+c*.6,c*.07,0,7);ctx.fill()} }
-      else{ if(!tileImg(hs<2?'wall2':'wall',X,Y,c+.5)){ctx.fillStyle='#4fb560';ctx.beginPath();ctx.roundRect(X+1,Y+1,c-2,c-2,c*.25);ctx.fill();ctx.strokeStyle='#2f8a45';ctx.lineWidth=2;ctx.stroke();
+      else{ tileImg('floor',X,Y,c+.5);ctx.fillStyle='rgba(30,20,60,.38)';ctx.fillRect(X,Y,c+.5,c+.5);if(!tileImg(hs<2?'wall2':'wall',X,Y,c+.5)){ctx.fillStyle='#4fb560';ctx.beginPath();ctx.roundRect(X+1,Y+1,c-2,c-2,c*.25);ctx.fill();ctx.strokeStyle='#2f8a45';ctx.lineWidth=2;ctx.stroke();
         ctx.fillStyle='#7fd88a';ctx.beginPath();ctx.arc(X+c*.32,Y+c*.32,c*.1,0,7);ctx.arc(X+c*.66,Y+c*.6,c*.08,0,7);ctx.fill()} }}
     const sx=1*c,sy=1*c,ex=(2*n-1)*c;
     if(!tileImg('start',sx,sy,c)){ctx.fillStyle='rgba(107,188,255,.45)';ctx.beginPath();ctx.arc(sx+c/2,sy+c/2,c*.42,0,7);ctx.fill()}

@@ -391,3 +391,19 @@ body.rm .explore2{animation:none}
 .heard.hi{color:#2a7fc4}.heard.ok{color:#2f8f1e}.heard.no{color:#d64545}
 @media (orientation:landscape){#layer .sheet:has(#cw)>.heard{grid-column:2;grid-row:4;margin:0;text-align:left}#layer .sheet:has(#cw)>#ca{grid-row:1/5}#layer .sheet:has(#cw)>.pic{grid-row:1/5}}
 .dock .sheet>.heard{grid-column:2;grid-row:4;margin:0}
+
+/* Maze: 가로 = 왼쪽 미로 / 오른쪽 조작 */
+@media (orientation:landscape){
+#main.maze{overflow:hidden}
+#main.maze .mz{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,32px);height:100%;background:none;box-shadow:none;padding:0;margin:0;border:0}
+.mz-l{flex:none}.mz-l>div{margin:0!important}
+.mz-r{flex:1;min-width:0;max-width:360px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.mz-r .row .btn{min-height:40px;padding:4px 10px!important;font-size:13px}
+.mz-r .word{min-height:32px!important;margin:0!important;font-size:24px}
+.mz-r .ko{min-height:0}
+.mz-r .msg{margin:0;min-height:18px;font-size:13px}
+.mz-r #dp{max-width:200px!important;margin:2px auto!important;gap:4px!important}
+.mz-r #dp .tile{min-height:44px;padding:2px!important;font-size:11px}
+.mz-r #dp .tile .big{font-size:20px!important}
+.mz-r .mic{min-height:44px;margin:2px 0;font-size:14px}
+}
