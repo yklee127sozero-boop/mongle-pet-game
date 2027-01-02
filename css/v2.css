@@ -372,3 +372,18 @@ body.rm .explore2{animation:none}
 .enc-bt .tile{min-width:72px;min-height:56px;padding:4px 10px!important;font-size:12px}
 .enc-bt .tile .big{height:34px}
 .enc-dock #run{width:auto;min-width:72px;margin:0;padding:6px 14px;min-height:48px}
+
+/* 읽기 챌린지 시트 = 하단 낮은 도크 (가로) */
+@media (orientation:landscape){
+#layer .sheet:has(#cw){max-width:none!important;width:100%;max-height:none!important;overflow:visible!important;display:grid!important;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr)!important;column-gap:12px;align-items:center;border-radius:18px 18px 0 0;padding:6px calc(12px + var(--sar)) calc(6px + var(--sab)) calc(12px + var(--sal))}
+#layer .sheet:has(#cw)>.pic{grid-column:1;grid-row:1/4;font-size:clamp(34px,12vh,48px)!important}
+#layer .sheet:has(#cw)>.word{grid-column:2;grid-row:1;margin:0;font-size:clamp(22px,7vh,30px);text-align:left}
+#layer .sheet:has(#cw)>.word.long{font-size:clamp(16px,5vh,20px);line-height:1.1}
+#layer .sheet:has(#cw)>.ko{grid-column:2;grid-row:2;min-height:0;text-align:left}
+#layer .sheet:has(#cw)>.msg{grid-column:2;grid-row:3;margin:0;font-size:14px;min-height:20px;text-align:left}
+#layer .sheet:has(#cw)>#ca{grid-column:3;grid-row:1/4;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#layer .sheet:has(#cw)>#ca .btn{margin:0;min-width:0;flex:1 1 110px;min-height:46px;font-size:14px;padding:6px 10px}
+#layer .sheet:has(#cw)>#ca .listen{font-size:28px;margin:0}
+#layer .sheet:has(#cw)>#ca .opts{display:flex;gap:8px;margin:0;width:100%}
+#layer .sheet:has(#cw)>#ca .opts .opt{flex:1;padding:8px 4px;font-size:18px}
+}
