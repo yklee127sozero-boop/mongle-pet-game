@@ -8,16 +8,16 @@ function memory(){
    <div class="mem-grid" id="mg" style="--cols:${cols};--rows:${rows}"></div><div class="msg" id="mmm">Find the picture and its word!</div></div>`;
   let first=null,lock=false,moves=0,found=0;
   cards.forEach((c,i)=>{
-    const el=h(`<button class="mc" data-i="${i}" data-k="${c.k}"><div class="mci"><div class="mcf mcb">❓</div><div class="mcf mcv ${c.t}">${c.t==='pic'?`<span>${picHTML(c.it)}</span>`:`<b class="${c.it.w.length>7?'sm':''}">${c.it.w}</b>`}</div></div></button>`);
+    const el=h(`<button class="mc" data-i="${i}" data-k="${c.k}"><div class="mci"><div class="mcf mcb">❓</div><div class="mcf mcv ${c.t}">${c.t==='pic'?`<span>${picHTML(c.it)}</span>`:`<b class="${tg(c.it).length>7?'sm':''}">${tg(c.it)}</b>`}</div></div></button>`);
     el.onclick=async()=>{
       if(lock||el.classList.contains('up')||el.classList.contains('done'))return;
-      el.classList.add('up');beep('tap');Speech.speak(c.it.w);
+      el.classList.add('up');beep('tap');Speech.speak(tg(c.it));
       if(!first){first={c,el};return}
       moves++;$('#mmv').textContent='Moves '+moves;
       const a=first;first=null;
       if(a.c.k===c.k&&a.c.t!==c.t){
         lock=true;await sleep(450);a.el.classList.add('done');el.classList.add('done');beep('ok');found++;$('#mmp').textContent=found+' / '+lv;
-        $('#mmm').textContent='⭐ '+c.it.w+'!';lock=false;if(found===lv)finish();
+        $('#mmm').textContent='⭐ '+tg(c.it)+'!';lock=false;if(found===lv)finish();
       }else{
         lock=true;beep('bad');await sleep(1000);a.el.classList.remove('up');el.classList.remove('up');lock=false}};
     $('#mg').appendChild(el)});

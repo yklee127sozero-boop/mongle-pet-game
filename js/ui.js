@@ -88,13 +88,13 @@ function runChallenge(item,host,opts){opts=opts||{};return new Promise(resolve0=
   window.BGMHOLD=true;try{if(BGM)BGM.volume=0}catch(e){}
   const resolve=v=>{const l0=$('#layer');if(l0){l0.classList.remove('scene');l0.style.backgroundImage=''}window.BGMHOLD=false;try{applyVol()}catch(e){}resolve0(v)};
   const layer=host||$('#layer');if(!host){layer.className='on';if(item.bg){layer.classList.add('scene');layer.style.backgroundImage=`url(assets/scenes/${item.bg}.jpg)`}}const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
-  const target=item.s||item.w;let wrong=0,mode='speak';
+  const target=tg(item);let wrong=0,mode='speak';
   const kara=!host;
   layer.innerHTML=kara
    ?`<div class="sheet kara ${item.bg?'sc':''}">${opts.x?'<button class="cx" id="cx" aria-label="close"></button>':''}<div class="pic">${picHTML(item)}</div><div class="kbar"><div class="kp"><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="heard" id="heard"></div><div class="msg" id="cm"></div></div><div id="ca"></div></div></div>`
    :`<div class="sheet"><div class="pic">${picHTML(item)}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
   const cx=$('#cx',layer);if(cx)cx.onclick=()=>{if(window.__chal)window.__chal.abort()};
-  const nw=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+  const nw=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
   const words=()=>nw(target);
   const paint=(heardTxt)=>{const hs=new Set(nw(heardTxt||''));const el=$('#cw',layer);if(!el)return;el.innerHTML=target.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:`<span class="kw${hs.has(nw(w)[0])?' hit':''}">${w}</span>`).join('')};
   const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
@@ -129,7 +129,7 @@ function runChallenge(item,host,opts){opts=opts||{};return new Promise(resolve0=
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
       ca.innerHTML=(kara?'<div class="kctl"><button class="kbtn lis" id="bl">Listen</button></div>':'<div class="kctl"><button class="btn g" id="bl">🔊 Listen</button></div>')+'<div class="opts" id="op"></div>';
       $('#bl',layer).onclick=()=>Speech.speak(target);
-      opts.forEach(o=>{const t=o.s||o.w,b=h(`<button class="opt">${t}</button>`);
+      opts.forEach(o=>{const t=tg(o),b=h(`<button class="opt">${t}</button>`);
         b.onclick=()=>{if(o===item){b.classList.add('good');finish()}else{b.classList.add('bad');wrong++;beep('bad');msg('Try again!')}};$('#op',layer).appendChild(b)});
     }
   }
@@ -138,8 +138,8 @@ function runChallenge(item,host,opts){opts=opts||{};return new Promise(resolve0=
 
 /* ---------- 앱 안 영어 글자 배우기: 탭하면 읽어주고, 꾹 누르면 우리말 뜻 ---------- */
 const UIKO={'Attack':'공격','Study':'공부','Battle':'배틀','Gems':'보석','Free daily gem':'매일 공짜 보석','Random gem':'랜덤 보석','Get a gem':'보석 얻기','Tap to awaken':'눌러서 깨우기','It awakened':'깨어났어요','Dex':'도감','Setup':'설정','Home':'홈','Explore the World':'세상 탐험','Explore':'탐험','Shop':'상점','Maze':'미로','Run away':'도망가기','Listen':'듣기','Say it':'말해 보기','Yay':'야호','Stage clear':'스테이지 클리어','You win':'이겼어요','Good try':'잘했어요','It hatched':'부화했어요','Gotcha':'잡았다','Evolution':'진화','Talent':'재능','Critical':'치명타','Blocked':'막았어요','Hit':'명중','Ouch':'아야','A wild monster appeared':'야생 몬스터가 나타났어요','Super effective':'효과가 굉장했어요','Tough enemy':'강한 상대예요','You got':'얻었어요','Catch':'잡기','Training':'훈련','Monster Dex':'몬스터 도감','My Monsters':'내 몬스터','My balls':'내 볼','Red ball':'빨간 볼','Blue ball':'파란 볼','Gold ball':'금색 볼','Free daily egg':'매일 공짜 알','Random egg':'랜덤 알','Tap to hatch':'눌러서 부화','Get an egg':'알 얻기','Open chests to win balls':'상자를 열어 볼을 받아요','Best talent':'가장 좋은 재능','English Monsters':'영어 몬스터','Animal Land':'동물 나라','Color Park':'색깔 공원','Yummy Town':'맛있는 마을','Number Hill':'숫자 언덕','Body Beach':'몸 해변','Go Go Road':'고고 길','Talk Tower':'말하기 탑','Engmon Words':'잉몬 단어','Engmon Town':'잉몬 마을','Fire Land':'불의 땅','Sun Desert':'태양 사막','Spark Hills':'번개 언덕','Windy Peaks':'바람 봉우리','Green Forest':'초록 숲','Blue Lake':'푸른 호수','Moon Woods':'달빛 숲','Rocky Valley':'바위 계곡','Wall':'벽','Great':'잘했어요'};
-function uiClean(t){return (t||'').replace(/[^\x20-\x7E]/g,' ').replace(/[!?.…×+\-\d\/]/g,' ').replace(/\s+/g,' ').trim()}
-function uiKo(t){const c=uiClean(t);if(UIKO[c])return UIKO[c];let best='';for(const k in UIKO)if(c.includes(k)&&k.length>best.length)best=k;return best?UIKO[best]:''}
+function uiClean(t){return (t||'').replace(/[^\x20-\x7EáéíóúñüÁÉÍÓÚÑÜ]/g,' ').replace(/[!?.…×+\-\d\/]/g,' ').replace(/\s+/g,' ').trim()}
+function uiKo(t){let c=uiClean(t);if(typeof isES==='function'&&isES()){const e=esRev()[c];if(e)c=e}if(UIKO[c])return UIKO[c];let best='';for(const k in UIKO)if(c.includes(k)&&k.length>best.length)best=k;return best?UIKO[best]:''}
 function narrate(t){if(S.settings.read===false)return;const c=uiClean(t);if(c.length>1&&/[A-Za-z]/.test(c)&&!(S.settings.speech&&false))Speech.speak(c)}
 (function(){
   let timer=0,lp=false;const SEL='.h2,p,.msg,.word,small,b,#title,.ko,.sub,.names';

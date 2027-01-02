@@ -5,7 +5,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 function pickWeighted(list){let t=list.reduce((a,b)=>a+b.w,0),r=Math.random()*t;for(const x of list){r-=x.w;if(r<=0)return x}return list[0]}
 function newEgg(rar){const els=Object.keys(ELEMENTS);return {id:Date.now().toString(36)+rnd(999),el:els[rnd(els.length)],rarity:(rar||pickWeighted(RARITY)).id}}
 function fresh(){return {v:1,coins:30,eggs:[],pets:[],active:-1,balls:{red:3,blue:0,gold:0},stars:{},dex:{},stats:{},lastFree:'',
-  settings:{ko:true,speech:true,sound:true}}}
+  settings:{ko:true,speech:true,sound:true},lang:'en'}}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const f=fresh();return Object.assign(f,s,{settings:Object.assign(f.settings,s.settings),balls:Object.assign(f.balls,s.balls)})}}catch(e){}return fresh()}
 /* ---------- 개체 재능(타고난 능력치) ---------- */
 const STAT_KEYS=['hp','atk','def','spd'];

@@ -70,7 +70,9 @@ function titleScreen(){
   m.innerHTML=`<div class="ttl"><div class="ttl-gems">${gems.map((e,i)=>`<img src="${A(`assets/gems/gem_${e}.png`)}" style="--i:${i};top:${14+(i%3)*9}%" alt="" onerror="this.remove()">`).join('')}</div>
    <div class="ttl-logo"><img src="${A('assets/title/logo.png')}" alt="Engmon" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ttl-logotxt',innerHTML:'Eng<span>mon</span><small>English Monsters</small>'}))"></div>
    <div class="ttl-cast" id="tc"></div>
+   <div class="ttl-lang"><button data-l="en" class="${isES()?'':'on'}">🇺🇸 English</button><button data-l="es" class="${isES()?'on':''}">🇲🇽 Español</button></div>
    <button class="ttl-play" id="tp">▶ ${have?'Continue':'Start'}</button><div class="ttl-tap">Tap to start</div></div>`;
+  m.querySelectorAll('.ttl-lang button').forEach(b=>b.onclick=e=>{e.stopPropagation();const l=b.dataset.l;if((S.lang||'en')===l)return;S.lang=l;save();location.reload()});
   const cast=$('#tc'),px=Math.max(70,Math.min(130,Math.round(H*.27)));
   const base=have?S.pets.slice().sort((a,b)=>b.lv-a.lv).slice(0,3):[{line:'fire1',stage:1},{line:'water1',stage:1},{line:'nature1',stage:1}];
   const hero=new Image();hero.className='ttl-hero';hero.style.height=Math.round(px*1.15)+'px';hero.src='assets/world/hero_boy_down_2.png';hero.onerror=()=>hero.remove();
@@ -329,7 +331,7 @@ async function encounter(forceEl){
     $('#run').onclick=()=>res(null);msg(`Tap a ball! (${tries} left)`)});
   while(tries>0&&!caught){
     const k=await pickBall();if(!k)break;
-    $('#bt').innerHTML='';const item={s:`Throw the ${k} ball.`,e:BALLS[k].e,ko:`${BALLS[k].ko} 공을 던져!`};
+    $('#bt').innerHTML='';const item={s:`Throw the ${k} ball.`,es:`Lanza la pelota ${({red:'roja',blue:'azul',gold:'dorada'})[k]}.`,e:BALLS[k].e,ko:`${BALLS[k].ko} 공을 던져!`};
     const r=await runChallenge(item);S.balls[k]--;save();tries--;
     beep('throw');const ball=h(`<div class="ball">${ballImg(k,56)}</div>`);wm.appendChild(ball);await sleep(30);ball.classList.add('fly');await sleep(550);
     mon.style.transition='all .3s';mon.style.transform='scale(.1)';mon.style.opacity='0';await sleep(350);ball.classList.remove('fly');ball.classList.add('wobble');

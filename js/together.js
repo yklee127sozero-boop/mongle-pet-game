@@ -19,7 +19,7 @@ function practiceSetup(){
 function practiceRun(pool,world){
   const items=shuffle(pool.slice()).slice(0,10);let i=0,good=0;const m=main();
   const show=()=>{
-    const it=items[i],txt=it.w||it.s,dadFirst=i%2===0;
+    const it=items[i],txt=tg(it),dadFirst=i%2===0;
     m.innerHTML=`<div class="card center"><div class="turnb">${dadFirst?'👨 Dad reads first → 👦 repeat!':'👦 reads first → 👨 repeat!'}</div>
      <div style="font-size:84px;line-height:1.1">${it.e}</div><div class="word ${txt.length>12?'long':''}">${txt}</div><div class="ko">${S.settings.ko?it.ko:''}</div>
      <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn g" id="pl" style="width:auto">🔊 Listen</button><button class="btn g" id="ps" style="width:auto">🐢 Slow</button></div>

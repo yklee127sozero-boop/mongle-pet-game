@@ -504,3 +504,8 @@ body.rm .explore2{animation:none}
 .tile.scn .big{display:block;height:clamp(34px,13vh,60px);font-size:0!important}
 .tile.scn small{color:#ffeccc!important}
 .sc-ban{width:min(100%,360px);aspect-ratio:2.2/1;margin:0 auto 6px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(60,30,60,.3);background:center/cover no-repeat;max-height:22vh}
+
+/* 시작 화면 언어 선택 */
+.ttl-lang{position:absolute;left:calc(12px + var(--sal));bottom:calc(3% + 2px);display:flex;flex-direction:column;gap:6px;z-index:4}
+.ttl-lang button{font:900 14px var(--font);padding:6px 14px;border-radius:999px;border:3px solid #fff;background:rgba(255,246,236,.85);color:#7a5a3a;box-shadow:0 3px 8px rgba(60,30,60,.3)}
+.ttl-lang button.on{background:#ffcf4a;color:#5b3a1e}
