@@ -87,24 +87,25 @@ function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}
 function runChallenge(item,host){return new Promise(resolve=>{
   const layer=host||$('#layer');if(!host)layer.className='on';const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
   const target=item.s||item.w;let wrong=0,mode='speak';
-  layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div id="ca"></div></div>`;
+  layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
   const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
   const showWord=()=>{$('#cw',layer).textContent=mode==='speak'?target:'❓'};
   let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}
   window.__chal={abort:()=>{if(!fin){fin=true;lid++;closeIt();resolve({wrong:99,mode,aborted:true})}}};
   const sheetEl=layer.firstChild;let lid=0;
+  const setHeard=(t,c)=>{const b=$('#heard',layer);if(b){b.textContent=t;b.className='heard '+c}};
   const showBtn=()=>{const b=$('#bm',layer);if(b)b.style.display=''};
   async function autoListen(){
     if(!Speech.supported||!S.settings.speech){showBtn();return}if(fin)return;const my=++lid;
     for(let n=0;n<4;n++){
       if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
-      const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');
-      const r=await Speech.listen(6000);
+      const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');setHeard('🎤 Listening…','');
+      const r=await Speech.listen(6000,t=>{const b=$('#heard',layer);if(b){b.textContent='👂 '+t+' …';b.className='heard hi'}});
       if(ls)ls.classList.remove('on');
       if(fin||my!==lid||layer.firstChild!==sheetEl)return;
-      if(r.ok&&Speech.match(item,r.alts)){finish();return}
+      if(r.ok&&Speech.match(item,r.alts)){setHeard('✅ '+r.alts[0],'ok');finish();return}
       if(r.error&&!/no-speech|nospeech|aborted/.test(r.error)){msg('Mic is off — tap ✅ after you read it!');showBtn();return}
-      wrong++;if(r.ok){beep('bad');msg('Try again!');await sleep(500)}
+      wrong++;if(r.ok){beep('bad');setHeard('❌ I heard “'+r.alts[0]+'”','no');msg('Try again!');await sleep(1200)}else setHeard('… no sound heard','no')
     }
     msg('Tap ✅ when you are done!');showBtn();
   }

@@ -387,3 +387,7 @@ body.rm .explore2{animation:none}
 #layer .sheet:has(#cw)>#ca .opts{display:flex;gap:8px;margin:0;width:100%}
 #layer .sheet:has(#cw)>#ca .opts .opt{flex:1;padding:8px 4px;font-size:18px}
 }
+.heard{font:800 14px var(--font);min-height:20px;margin:2px 0;color:#8a5a30;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heard.hi{color:#2a7fc4}.heard.ok{color:#2f8f1e}.heard.no{color:#d64545}
+@media (orientation:landscape){#layer .sheet:has(#cw)>.heard{grid-column:2;grid-row:4;margin:0;text-align:left}#layer .sheet:has(#cw)>#ca{grid-row:1/5}#layer .sheet:has(#cw)>.pic{grid-row:1/5}}
+.dock .sheet>.heard{grid-column:2;grid-row:4;margin:0}
