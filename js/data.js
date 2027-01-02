@@ -78,19 +78,24 @@ const CHART={fire:['nature'],nature:['earth'],earth:['electric'],electric:['wate
 const WORLDS=[
  {id:'animals',stat:'hp',name:'Animal Land',icon:'🐾',items:[
   {w:'cat',e:'🐱',ko:'고양이'},{w:'dog',e:'🐶',ko:'강아지'},{w:'pig',e:'🐷',ko:'돼지'},{w:'cow',e:'🐮',ko:'소'},{w:'hen',e:'🐔',ko:'암탉'},
-  {w:'fish',e:'🐟',ko:'물고기'},{w:'duck',e:'🦆',ko:'오리'},{w:'frog',e:'🐸',ko:'개구리'},{w:'bear',e:'🐻',ko:'곰'},{w:'lion',e:'🦁',ko:'사자'}]},
+  {w:'fish',e:'🐟',ko:'물고기'},{w:'duck',e:'🦆',ko:'오리'},{w:'frog',e:'🐸',ko:'개구리'},{w:'bear',e:'🐻',ko:'곰'},{w:'lion',e:'🦁',ko:'사자'},
+  {w:'horse',e:'🐴',ko:'말'},{w:'sheep',e:'🐑',ko:'양'},{w:'rabbit',e:'🐰',ko:'토끼'},{w:'mouse',e:'🐭',ko:'쥐'},{w:'tiger',e:'🐯',ko:'호랑이'},{w:'monkey',e:'🐵',ko:'원숭이'},{w:'elephant',e:'🐘',ko:'코끼리'},{w:'bird',e:'🐦',ko:'새'},{w:'snake',e:'🐍',ko:'뱀'},{w:'turtle',e:'🐢',ko:'거북이'},{w:'bee',e:'🐝',ko:'벌'},{w:'butterfly',e:'🦋',ko:'나비'},{w:'penguin',e:'🐧',ko:'펭귄'},{w:'panda',e:'🐼',ko:'판다'},{w:'giraffe',e:'🦒',ko:'기린'},{w:'shark',e:'🦈',ko:'상어'},{w:'whale',e:'🐳',ko:'고래'},{w:'owl',e:'🦉',ko:'부엉이'},{w:'fox',e:'🦊',ko:'여우'},{w:'deer',e:'🦌',ko:'사슴'}]},
  {id:'colors',stat:'spd',name:'Color Park',icon:'🎨',items:[
   {w:'red',e:'🔴',ko:'빨강'},{w:'blue',e:'🔵',ko:'파랑'},{w:'green',e:'🟢',ko:'초록'},{w:'yellow',e:'🟡',ko:'노랑'},
-  {w:'pink',e:'🩷',ko:'분홍'},{w:'black',e:'⚫',ko:'검정'},{w:'white',e:'⚪',ko:'하양'},{w:'orange',e:'🟠',ko:'주황'}]},
+  {w:'pink',e:'🩷',ko:'분홍'},{w:'black',e:'⚫',ko:'검정'},{w:'white',e:'⚪',ko:'하양'},{w:'orange',e:'🟠',ko:'주황'},
+  {w:'purple',e:'🟣',ko:'보라'},{w:'brown',e:'🟤',ko:'갈색'},{w:'gray',e:'🩶',ko:'회색'}]},
  {id:'food',stat:'hp',name:'Yummy Town',icon:'🍎',items:[
   {w:'apple',e:'🍎',ko:'사과'},{w:'milk',e:'🥛',ko:'우유'},{w:'egg',e:'🥚',ko:'달걀'},{w:'rice',e:'🍚',ko:'밥'},{w:'bread',e:'🍞',ko:'빵'},
-  {w:'pizza',e:'🍕',ko:'피자'},{w:'cake',e:'🍰',ko:'케이크'},{w:'banana',e:'🍌',ko:'바나나'},{w:'grape',e:'🍇',ko:'포도'},{w:'candy',e:'🍬',ko:'사탕'}]},
+  {w:'pizza',e:'🍕',ko:'피자'},{w:'cake',e:'🍰',ko:'케이크'},{w:'banana',e:'🍌',ko:'바나나'},{w:'grape',e:'🍇',ko:'포도'},{w:'candy',e:'🍬',ko:'사탕'},
+  {w:'water',e:'💧',ko:'물'},{w:'juice',e:'🧃',ko:'주스'},{w:'cookie',e:'🍪',ko:'쿠키'},{w:'soup',e:'🍲',ko:'국'},{w:'noodle',e:'🍜',ko:'국수'},{w:'cheese',e:'🧀',ko:'치즈'},{w:'meat',e:'🥩',ko:'고기'},{w:'carrot',e:'🥕',ko:'당근'},{w:'tomato',e:'🍅',ko:'토마토'},{w:'potato',e:'🥔',ko:'감자'},{w:'strawberry',e:'🍓',ko:'딸기'},{w:'watermelon',e:'🍉',ko:'수박'},{w:'lemon',e:'🍋',ko:'레몬'},{w:'peach',e:'🍑',ko:'복숭아'},{w:'corn',e:'🌽',ko:'옥수수'},{w:'icecream',e:'🍦',ko:'아이스크림'},{w:'burger',e:'🍔',ko:'햄버거'},{w:'chicken',e:'🍗',ko:'치킨'},{w:'fries',e:'🍟',ko:'감자튀김'}]},
  {id:'numbers',stat:'def',name:'Number Hill',icon:'🔢',items:[
   {w:'one',e:'1️⃣',ko:'하나'},{w:'two',e:'2️⃣',ko:'둘'},{w:'three',e:'3️⃣',ko:'셋'},{w:'four',e:'4️⃣',ko:'넷'},{w:'five',e:'5️⃣',ko:'다섯'},
-  {w:'six',e:'6️⃣',ko:'여섯'},{w:'seven',e:'7️⃣',ko:'일곱'},{w:'eight',e:'8️⃣',ko:'여덟'},{w:'nine',e:'9️⃣',ko:'아홉'},{w:'ten',e:'🔟',ko:'열'}]},
+  {w:'six',e:'6️⃣',ko:'여섯'},{w:'seven',e:'7️⃣',ko:'일곱'},{w:'eight',e:'8️⃣',ko:'여덟'},{w:'nine',e:'9️⃣',ko:'아홉'},{w:'ten',e:'🔟',ko:'열'},
+  {w:'zero',e:'0️⃣',ko:'영'}]},
  {id:'body',stat:'def',name:'Body Beach',icon:'🖐️',items:[
   {w:'eye',e:'👁️',ko:'눈'},{w:'nose',e:'👃',ko:'코'},{w:'ear',e:'👂',ko:'귀'},{w:'mouth',e:'👄',ko:'입'},
-  {w:'hand',e:'✋',ko:'손'},{w:'foot',e:'🦶',ko:'발'},{w:'leg',e:'🦵',ko:'다리'},{w:'arm',e:'💪',ko:'팔'}]},
+  {w:'hand',e:'✋',ko:'손'},{w:'foot',e:'🦶',ko:'발'},{w:'leg',e:'🦵',ko:'다리'},{w:'arm',e:'💪',ko:'팔'},
+  {w:'face',e:'😀',ko:'얼굴'},{w:'tooth',e:'🦷',ko:'이'},{w:'tongue',e:'👅',ko:'혀'},{w:'finger',e:'👆',ko:'손가락'},{w:'heart',e:'❤️',ko:'심장'},{w:'hair',e:'💇',ko:'머리카락'},{w:'bone',e:'🦴',ko:'뼈'},{w:'brain',e:'🧠',ko:'뇌'}]},
  {id:'go',stat:'spd',name:'Go Go Road',icon:'🧭',items:[
   {w:'up',e:'⬆️',ko:'위로'},{w:'down',e:'⬇️',ko:'아래로'},{w:'left',e:'⬅️',ko:'왼쪽'},{w:'right',e:'➡️',ko:'오른쪽'},{w:'go',e:'🟢',ko:'가요'},{w:'stop',e:'🛑',ko:'멈춰요'}]},
  {id:'game',stat:'atk',name:'Engmon Words',icon:'🎮',items:[
@@ -103,12 +108,33 @@ const WORLDS=[
   {s:'You are welcome.',e:'🤗',ko:'천만에요'},{s:'Excuse me.',e:'🙋',ko:'실례합니다'},
   {s:'I am sorry.',e:'😢',ko:'미안해요'},{s:'I need help.',e:'🆘',ko:'도와주세요'},
   {s:'Can I go to the bathroom?',e:'🚻',ko:'화장실 가도 돼요?'},{s:'Let us play!',e:'⚽',ko:'같이 놀자!'},
-  {s:'I am hungry.',e:'🤤',ko:'배고파요'},{s:'I do not understand.',e:'❓',ko:'이해 못 했어요'}]},
+  {s:'I am hungry.',e:'🤤',ko:'배고파요'},{s:'I do not understand.',e:'❓',ko:'이해 못 했어요'},
+  {s:'Good morning!',e:'☀️',ko:'좋은 아침!'},{s:'Good night!',e:'🌙',ko:'잘 자요!'},{s:'See you later!',e:'👋',ko:'나중에 봐요!'},{s:'Nice to meet you.',e:'🤝',ko:'만나서 반가워요'},{s:'How old are you?',e:'🎂',ko:'몇 살이에요?'},{s:'I am five years old.',e:'🖐️',ko:'나는 다섯 살이에요'},{s:'Where is the toilet?',e:'🚻',ko:'화장실이 어디예요?'},{s:'Can you help me?',e:'🙏',ko:'도와줄래요?'},{s:'Please sit down.',e:'🪑',ko:'앉아 주세요'},{s:'Me too!',e:'🙌',ko:'나도요!'},{s:'Wait for me!',e:'✋',ko:'기다려 줘요!'},{s:'Look at this!',e:'👀',ko:'이것 봐요!'},{s:'I love you.',e:'❤️',ko:'사랑해요'},{s:'Happy birthday!',e:'🎂',ko:'생일 축하해요!'},{s:'Can I play with you?',e:'🧒',ko:'같이 놀아도 돼요?'},{s:'Good job!',e:'👍',ko:'잘했어요!'}]},
  {id:'talk',stat:'atk',name:'Talk Tower',icon:'💬',items:[
   {s:'I see a cat.',e:'👀🐱',ko:'나는 고양이를 봐요'},{s:'I like red.',e:'❤️🔴',ko:'나는 빨강이 좋아요'},
   {s:'I have an apple.',e:'🙋🍎',ko:'나는 사과가 있어요'},{s:'It is a dog.',e:'🐶',ko:'그건 강아지예요'},
   {s:'I am happy.',e:'😊',ko:'나는 행복해요'},{s:'I can jump.',e:'🦘',ko:'나는 점프할 수 있어요'},
-  {s:'I eat rice.',e:'🍚',ko:'나는 밥을 먹어요'},{s:'This is my nose.',e:'👃',ko:'이건 내 코예요'}]}
+  {s:'I eat rice.',e:'🍚',ko:'나는 밥을 먹어요'},{s:'This is my nose.',e:'👃',ko:'이건 내 코예요'},
+  {s:'I see a bird.',e:'👀🐦',ko:'나는 새를 봐요'},{s:'I like pizza.',e:'🍕',ko:'나는 피자가 좋아요'},{s:'I have a ball.',e:'⚽',ko:'나는 공이 있어요'},{s:'It is a big bus.',e:'🚌',ko:'그건 큰 버스예요'},{s:'The sun is hot.',e:'☀️',ko:'해가 뜨거워요'},{s:'I can run fast.',e:'🏃',ko:'나는 빨리 달릴 수 있어요'},{s:'I can swim.',e:'🏊',ko:'나는 수영할 수 있어요'},{s:'I love my mom.',e:'👩',ko:'나는 엄마를 사랑해요'},{s:'This is my hand.',e:'✋',ko:'이건 내 손이에요'},{s:'I drink milk.',e:'🥛',ko:'나는 우유를 마셔요'},{s:'I am sleepy.',e:'🥱',ko:'나는 졸려요'},{s:'The moon is bright.',e:'🌙',ko:'달이 밝아요'},{s:'I see a rainbow.',e:'🌈',ko:'나는 무지개를 봐요'},{s:'My dad is tall.',e:'👨',ko:'우리 아빠는 키가 커요'},{s:'We play together.',e:'👫',ko:'우리는 같이 놀아요'},{s:'I read a book.',e:'📖',ko:'나는 책을 읽어요'},{s:'I wear a hat.',e:'🎩',ko:'나는 모자를 써요'},{s:'It is raining.',e:'🌧️',ko:'비가 와요'},{s:'The train is fast.',e:'🚆',ko:'기차는 빨라요'},{s:'I see two dogs.',e:'🐶',ko:'나는 강아지 두 마리를 봐요'},{s:'I eat an apple.',e:'🍎',ko:'나는 사과를 먹어요'},{s:'She has a red bag.',e:'🎒',ko:'그녀는 빨간 가방이 있어요'},{s:'He likes to sing.',e:'🎤',ko:'그는 노래하는 걸 좋아해요'},{s:'The fish can swim.',e:'🐟',ko:'물고기는 수영할 수 있어요'}]},
+ {id:'family',stat:'def',name:'Family Home',icon:'👪',items:[
+  {w:'mom',e:'👩',ko:'엄마'},{w:'dad',e:'👨',ko:'아빠'},{w:'baby',e:'👶',ko:'아기'},{w:'boy',e:'👦',ko:'소년'},{w:'girl',e:'👧',ko:'소녀'},{w:'grandma',e:'👵',ko:'할머니'},{w:'grandpa',e:'👴',ko:'할아버지'},{w:'teacher',e:'🧑‍🏫',ko:'선생님'},{w:'doctor',e:'🧑‍⚕️',ko:'의사'},{w:'police',e:'👮',ko:'경찰'},{w:'king',e:'🤴',ko:'왕'},{w:'queen',e:'👸',ko:'여왕'}]},
+ {id:'things',stat:'hp',name:'Things Shop',icon:'🎒',items:[
+  {w:'house',e:'🏠',ko:'집'},{w:'door',e:'🚪',ko:'문'},{w:'bed',e:'🛏️',ko:'침대'},{w:'chair',e:'🪑',ko:'의자'},{w:'bag',e:'🎒',ko:'가방'},{w:'hat',e:'🎩',ko:'모자'},{w:'shoes',e:'👟',ko:'신발'},{w:'socks',e:'🧦',ko:'양말'},{w:'shirt',e:'👕',ko:'셔츠'},{w:'umbrella',e:'☂️',ko:'우산'},{w:'clock',e:'⏰',ko:'시계'},{w:'phone',e:'📱',ko:'전화기'},{w:'key',e:'🔑',ko:'열쇠'},{w:'cup',e:'☕',ko:'컵'},{w:'spoon',e:'🥄',ko:'숟가락'},{w:'toy',e:'🧸',ko:'장난감'}]},
+ {id:'nature',stat:'def',name:'Sky & Nature',icon:'🌤️',items:[
+  {w:'sun',e:'☀️',ko:'해'},{w:'moon',e:'🌙',ko:'달'},{w:'star',e:'⭐',ko:'별'},{w:'cloud',e:'☁️',ko:'구름'},{w:'rain',e:'🌧️',ko:'비'},{w:'snow',e:'❄️',ko:'눈'},{w:'wind',e:'🌬️',ko:'바람'},{w:'tree',e:'🌳',ko:'나무'},{w:'flower',e:'🌸',ko:'꽃'},{w:'fire',e:'🔥',ko:'불'},{w:'mountain',e:'⛰️',ko:'산'},{w:'sea',e:'🌊',ko:'바다'},{w:'rainbow',e:'🌈',ko:'무지개'},{w:'leaf',e:'🍃',ko:'잎'},{w:'rock',e:'🪨',ko:'바위'}]},
+ {id:'transport',stat:'spd',name:'Vroom Station',icon:'🚗',items:[
+  {w:'car',e:'🚗',ko:'자동차'},{w:'bus',e:'🚌',ko:'버스'},{w:'train',e:'🚆',ko:'기차'},{w:'plane',e:'✈️',ko:'비행기'},{w:'ship',e:'🚢',ko:'배'},{w:'bike',e:'🚲',ko:'자전거'},{w:'truck',e:'🚚',ko:'트럭'},{w:'rocket',e:'🚀',ko:'로켓'},{w:'taxi',e:'🚕',ko:'택시'},{w:'helicopter',e:'🚁',ko:'헬리콥터'}]},
+ {id:'actions',stat:'atk',name:'Action Field',icon:'🏃',items:[
+  {w:'run',e:'🏃',ko:'달리다'},{w:'jump',e:'🦘',ko:'뛰다'},{w:'walk',e:'🚶',ko:'걷다'},{w:'eat',e:'🍽️',ko:'먹다'},{w:'sleep',e:'😴',ko:'자다'},{w:'swim',e:'🏊',ko:'수영하다'},{w:'read',e:'📖',ko:'읽다'},{w:'sing',e:'🎤',ko:'노래하다'},{w:'dance',e:'💃',ko:'춤추다'},{w:'draw',e:'🖍️',ko:'그리다'},{w:'drink',e:'🥤',ko:'마시다'},{w:'wash',e:'🚿',ko:'씻다'},{w:'play',e:'⚽',ko:'놀다'},{w:'clap',e:'👏',ko:'박수치다'},{w:'hug',e:'🤗',ko:'안다'}]},
+ {id:'feelings',stat:'hp',name:'Feeling Fair',icon:'😊',items:[
+  {w:'happy',e:'😊',ko:'행복한'},{w:'sad',e:'😢',ko:'슬픈'},{w:'angry',e:'😠',ko:'화난'},{w:'sleepy',e:'🥱',ko:'졸린'},{w:'scared',e:'😨',ko:'무서운'},{w:'surprised',e:'😮',ko:'놀란'},{w:'hungry',e:'🤤',ko:'배고픈'},{w:'tired',e:'😩',ko:'피곤한'},{w:'hot',e:'🥵',ko:'더운'},{w:'cold',e:'🥶',ko:'추운'},{w:'sick',e:'🤒',ko:'아픈'},{w:'love',e:'🥰',ko:'사랑'}]},
+ {id:'shapes',stat:'spd',name:'Shape Square',icon:'🔷',items:[
+  {w:'circle',e:'⭕',ko:'동그라미'},{w:'square',e:'🟥',ko:'네모'},{w:'triangle',e:'🔺',ko:'세모'},{w:'diamond',e:'🔷',ko:'마름모'},{w:'cross',e:'❌',ko:'엑스'}]},
+ {id:'school',stat:'def',name:'School Yard',icon:'🏫',items:[
+  {w:'school',e:'🏫',ko:'학교'},{w:'book',e:'📚',ko:'책'},{w:'pen',e:'🖊️',ko:'펜'},{w:'pencil',e:'✏️',ko:'연필'},{w:'paper',e:'📄',ko:'종이'},{w:'scissors',e:'✂️',ko:'가위'},{w:'ruler',e:'📏',ko:'자'},{w:'computer',e:'💻',ko:'컴퓨터'},{w:'music',e:'🎵',ko:'음악'},{w:'crayon',e:'🖍️',ko:'크레용'}]},
+ {id:'daily',stat:'atk',name:'My Day',icon:'📅',items:[
+  {s:'I wake up at seven.',e:'⏰',ko:'나는 일곱 시에 일어나요'},{s:'I brush my teeth.',e:'🪥',ko:'나는 양치질을 해요'},{s:'I wash my face.',e:'🚿',ko:'나는 세수를 해요'},{s:'I eat breakfast.',e:'🍳',ko:'나는 아침을 먹어요'},{s:'I go to school.',e:'🏫',ko:'나는 학교에 가요'},{s:'I play with my friends.',e:'🧒',ko:'나는 친구들과 놀아요'},{s:'I draw a picture.',e:'🖍️',ko:'나는 그림을 그려요'},{s:'I sing a song.',e:'🎤',ko:'나는 노래를 불러요'},{s:'I read a story.',e:'📖',ko:'나는 이야기를 읽어요'},{s:'I take a bath.',e:'🛁',ko:'나는 목욕을 해요'},{s:'I go to bed.',e:'🛏️',ko:'나는 잠자리에 들어요'},{s:'Good night, mom.',e:'🌙',ko:'엄마, 잘 자요'}]}
 ];
 const STAGE_SIZE=5; // 한 스테이지에 나오는 문제 수
 const ALL_WORDS=WORLDS.flatMap(w=>w.items);
+const SENTENCES=ALL_WORDS.filter(x=>x.s);

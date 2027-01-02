@@ -118,7 +118,7 @@ function runChallenge(item,host){return new Promise(resolve0=>{
       $('#bl',layer).onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
       const bm=$('#bm',layer);bm.onclick=()=>finish();if(Speech.supported&&S.settings.speech)bm.style.display='none';
     }else{
-      const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
+      const pool=item.s?SENTENCES:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
       ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><div class="opts" id="op"></div>';
       $('#bl',layer).onclick=()=>Speech.speak(target);

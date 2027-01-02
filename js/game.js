@@ -113,7 +113,7 @@ const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n)
 function study(wid){
   const m=main();
   if(!wid){
-    m.innerHTML='<div class="grid g2" id="wg"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn b2" data-go="maze" style="flex:1">🧭 Maze Escape</button><button class="btn b2" data-go="memory" style="flex:1">🃏 Memory Match</button></div>';
+    m.innerHTML='<div class="row stg-games"><button class="btn b2" data-go="maze">🧭 Maze Escape</button><button class="btn b2" data-go="memory">🃏 Memory Match</button></div><div class="grid g2" id="wg"></div>';
     WORLDS.forEach(w=>{const n=chunk(w.items,STAGE_SIZE).length,st=chunk(w.items,STAGE_SIZE).reduce((a,_,i)=>a+(S.stars[w.id+'-'+i]||0),0);
       const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3} · ${STAT_INFO[w.stat].e}${STAT_INFO[w.stat].n}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
     return}
@@ -175,7 +175,7 @@ async function runBattle(p){
   while(eHP>0&&pHP>0&&!quit){
     dock.innerHTML=`<button class="btn" id="atk">${ic('battle',32)} Attack!</button>`;
     await new Promise(r=>{wake=r;$('#atk').onclick=r});if(quit)break;
-    const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
+    const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?SENTENCES:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
     const r=await runChallenge(item,dock);if(quit||r.aborted)break;
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
       const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;

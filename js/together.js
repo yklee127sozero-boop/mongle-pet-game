@@ -53,7 +53,7 @@ async function coopBoss(){
   $('#bm2').appendChild(boss);$('#kp').appendChild(kp);$('#dp2').appendChild(dp);
   const hud=()=>{$('#bh').textContent='❤️'.repeat(Math.max(0,bHP))+'🖤'.repeat(Math.max(0,bMax-bHP));$('#th').textContent='💚'.repeat(Math.max(0,tHP))+'🖤'.repeat(Math.max(0,tMax-tHP))};hud();
   const say=t=>{$('#cmsg').textContent=t;narrate(t)};
-  const kidPool=ALL_WORDS.filter(x=>x.w),dadPool=WORLDS.find(w=>w.id==='talk').items;
+  const kidPool=ALL_WORDS.filter(x=>x.w),dadPool=SENTENCES;
   await new Promise(done=>{$('#rd').onclick=async()=>{
     const btn=$('#rd');btn.disabled=true;round++;
     say('👦 Your turn! Read the word.');await sleep(500);busy=false;
