@@ -5,16 +5,16 @@ const main=()=>$('#main');
 function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
   $('#coins').innerHTML=(COINIMG?'<img class="coinimg" src="assets/ui/coin.png" alt="">':'🪙')+'<span>'+S.coins+'</span>';
-  const navOf={eggs:'box',dex:'box',hunt:'world',maze:'study',together:'home',settings:''}[screen]||screen;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navOf));
-  $('#back').classList.toggle('hide',!(arg||['maze','hunt','world','together','battle'].includes(screen)));
+  const navOf={eggs:'box',dex:'box',hunt:'world',maze:'study',memory:'study',together:'home',settings:''}[screen]||screen;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navOf));
+  $('#back').classList.toggle('hide',!(arg||['maze','memory','hunt','world','together','battle'].includes(screen)));
   $('#back').onclick=()=>{if(screen==='battle'&&window.BATT){BATT.ask();return}go(screen==='study'&&arg?'study':'home')};
   $('#app').classList.toggle('intro',screen==='title');document.body.classList.toggle('ttl-on',screen==='title');
-  $('#app').classList.toggle('focus',['world','battle','maze','together','home'].includes(screen));
+  $('#app').classList.toggle('focus',['world','battle','maze','memory','together','home'].includes(screen));
   $('#app').classList.toggle('fullmain',['world','battle','home'].includes(screen));
-  main().scrollTop=0;main().className=screen;({title:titleScreen,starter,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
+  main().scrollTop=0;main().className=screen;({title:titleScreen,starter,memory,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   if(['box','eggs','dex'].includes(screen))addTabs();
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={title:'Engmon',starter:'Your first gem',home:'',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Parent zone',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={title:'Engmon',starter:'Your first gem',home:'',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Parent zone',maze:'Maze Escape',memory:'Memory Match',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#gear').onclick=()=>go('settings');
@@ -113,7 +113,7 @@ const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n)
 function study(wid){
   const m=main();
   if(!wid){
-    m.innerHTML='<div class="grid g2" id="wg"></div><button class="btn b2" data-go="maze" style="margin-top:12px">🧭 Maze Escape</button>';
+    m.innerHTML='<div class="grid g2" id="wg"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn b2" data-go="maze" style="flex:1">🧭 Maze Escape</button><button class="btn b2" data-go="memory" style="flex:1">🃏 Memory Match</button></div>';
     WORLDS.forEach(w=>{const n=chunk(w.items,STAGE_SIZE).length,st=chunk(w.items,STAGE_SIZE).reduce((a,_,i)=>a+(S.stars[w.id+'-'+i]||0),0);
       const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3} · ${STAT_INFO[w.stat].e}${STAT_INFO[w.stat].n}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
     return}
