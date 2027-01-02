@@ -109,7 +109,7 @@ function runChallenge(item,host,opts){opts=opts||{};return new Promise(resolve0=
     for(let n=0;n<4;n++){
       if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
       const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');setHeard('🎤 Listening…','');
-      const r=await Speech.listen(6000,t=>{const b=$('#heard',layer);if(b){b.textContent='👂 '+t+' …';b.className='heard hi'}paint(t)});
+      const r=await Speech.listen(6000,t=>{const b=$('#heard',layer);if(b){b.textContent='👂 '+t+' …';b.className='heard hi'}paint(t);return Speech.match(item,[t])});
       if(ls)ls.classList.remove('on');
       if(fin||my!==lid||layer.firstChild!==sheetEl)return;
       if(r.ok&&Speech.match(item,r.alts)){setHeard('✅ '+r.alts[0],'ok');finish();return}

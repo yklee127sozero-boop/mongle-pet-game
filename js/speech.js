@@ -10,9 +10,10 @@ const Speech={
   get supported(){return !!this.SR},
   speak(text,rate,onend){let d=false;const duck=v=>{try{if(typeof BGM!=='undefined'&&BGM){const b=(typeof S!=='undefined'&&S.settings.mv!=null)?S.settings.mv:.28;BGM.volume=window.BGMHOLD?0:(v?b*.35:b)}}catch(e){}};const end=()=>{duck(false);if(!d){d=true;onend&&onend()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(typeof TX==='function'?TX(text):text);u.lang=SLANG();u.rate=rate||.8;u.onend=end;u.onerror=end;duck(true);speechSynthesis.speak(u);if(onend)setTimeout(end,Math.max(2500,text.length*160))}catch(e){end()}},
   listen(ms,onPart){return new Promise(res=>{let done=false;try{const r=new this.SR();r.lang=SLANG();r.interimResults=!!onPart;r.maxAlternatives=5;
-    r.onresult=e=>{const x=e.results[e.results.length-1];if(!x.isFinal&&onPart){try{onPart(x[0].transcript)}catch(_){}return}done=true;res({ok:true,alts:[...x].map(a=>a.transcript)})};
-    r.onerror=e=>{if(!done){done=true;res({ok:false,error:e.error})}};
-    r.onend=()=>{if(!done){done=true;res({ok:false,error:'nospeech'})}};
+    let last='';
+    r.onresult=e=>{const x=e.results[e.results.length-1];if(!x.isFinal&&onPart){last=x[0].transcript;let hit=false;try{hit=onPart(last)}catch(_){}if(hit&&!done){done=true;res({ok:true,alts:[last]});try{r.stop()}catch(_){}}return}if(done)return;done=true;res({ok:true,alts:[...x].map(a=>a.transcript)})};
+    r.onerror=e=>{if(!done){done=true;if(last&&/no-speech|aborted/.test(e.error||''))res({ok:true,alts:[last]});else res({ok:false,error:e.error})}};
+    r.onend=()=>{if(!done){done=true;res(last?{ok:true,alts:[last]}:{ok:false,error:'nospeech'})}};
     r.start();setTimeout(()=>{try{r.stop()}catch(e){}},ms||5000)}catch(e){res({ok:false,error:'unsupported'})}})},
   norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()},
   eq(x,w){if(x===w)return true;if(((ALT[w]||[]).concat(ALT_ES[w]||[])).includes(x))return true;return w.length>=4&&lev(x,w)<=1},
