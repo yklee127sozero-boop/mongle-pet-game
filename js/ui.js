@@ -84,7 +84,9 @@ function modal(html){const l=$('#layer');l.className='on mid';l.innerHTML=`<div 
 function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}
 
 /* ★ 읽기 챌린지: 그림+단어를 보고 소리 내어 읽기 (음성 인식) → 2번 틀리면 골라 누르기로 전환 */
-function runChallenge(item,host){return new Promise(resolve=>{
+function runChallenge(item,host){return new Promise(resolve0=>{
+  window.BGMHOLD=true;try{if(BGM)BGM.volume=0}catch(e){}
+  const resolve=v=>{window.BGMHOLD=false;try{applyVol()}catch(e){}resolve0(v)};
   const layer=host||$('#layer');if(!host)layer.className='on';const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
   const target=item.s||item.w;let wrong=0,mode='speak';
   layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
