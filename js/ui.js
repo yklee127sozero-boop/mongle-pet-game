@@ -93,8 +93,9 @@ function runChallenge(item,host){return new Promise(resolve=>{
   let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}
   window.__chal={abort:()=>{if(!fin){fin=true;lid++;closeIt();resolve({wrong:99,mode,aborted:true})}}};
   const sheetEl=layer.firstChild;let lid=0;
+  const showBtn=()=>{const b=$('#bm',layer);if(b)b.style.display=''};
   async function autoListen(){
-    if(!Speech.supported||!S.settings.speech||fin)return;const my=++lid;
+    if(!Speech.supported||!S.settings.speech){showBtn();return}if(fin)return;const my=++lid;
     for(let n=0;n<4;n++){
       if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
       const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');
@@ -102,17 +103,17 @@ function runChallenge(item,host){return new Promise(resolve=>{
       if(ls)ls.classList.remove('on');
       if(fin||my!==lid||layer.firstChild!==sheetEl)return;
       if(r.ok&&Speech.match(item,r.alts)){finish();return}
-      if(r.error&&!/no-speech|nospeech|aborted/.test(r.error)){msg('Mic is off — tap ✅ after you read it!');return}
+      if(r.error&&!/no-speech|nospeech|aborted/.test(r.error)){msg('Mic is off — tap ✅ after you read it!');showBtn();return}
       wrong++;if(r.ok){beep('bad');msg('Try again!');await sleep(500)}
     }
-    msg('Tap ✅ when you are done!');
+    msg('Tap ✅ when you are done!');showBtn();
   }
   function draw(){
     showWord();const ca=$('#ca',layer);
     if(mode==='speak'){
       ca.innerHTML='<div class="listen" id="ls">🎤</div><button class="btn g" id="bl" style="font-size:14px;padding:8px">🔊 Listen again</button><button class="btn gr" id="bm" style="font-size:14px;padding:8px">✅ I said it!</button>';
       $('#bl',layer).onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
-      $('#bm',layer).onclick=()=>finish();
+      const bm=$('#bm',layer);bm.onclick=()=>finish();if(Speech.supported&&S.settings.speech)bm.style.display='none';
     }else{
       const pool=item.s?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
