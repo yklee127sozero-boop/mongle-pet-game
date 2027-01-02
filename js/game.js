@@ -140,19 +140,33 @@ function battle(){
   runBattle(p);
 }
 window.BATT=null;
+/* 공격 이펙트: 입 위치(몬스터 윗부분, 바라보는 쪽)에서 출발 */
+const FXI={fire:'fx_fire',water:'fx_water',electric:'fx_electric',wind:'fx_wind',nature:'fx_nature',earth:'fx_earth',sun:'fx_stars',moon:'fx_moon'};
+function bShoot(ar,from,to,elk,dir){
+  const a=ar.getBoundingClientRect(),f=from.getBoundingClientRect(),t=to.getBoundingClientRect(),sz=Math.max(48,f.height*.4);
+  const x0=f.left-a.left+f.width*(dir>0?.74:.26),y0=f.top-a.top+f.height*.36,x1=t.left-a.left+t.width*.5,y1=t.top-a.top+t.height*.42;
+  const im=document.createElement('img');im.src='assets/battle/'+(FXI[elk]||'fx_burst')+'.png';im.className='fxp';im.style.cssText=`left:${x0-sz/2}px;top:${y0-sz/2}px;width:${sz}px`;ar.appendChild(im);
+  const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
+  if(im.animate){im.animate([{transform:'translate(0,0) scale(.3) rotate(0deg)',opacity:0},{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,offset:.15},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(1.15) rotate(${dir>0?40:-40}deg)`,opacity:1,offset:.95},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.6)`,opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)'})}
+  setTimeout(()=>im.remove(),540)}
+function bBurst(ar,to,name){
+  const a=ar.getBoundingClientRect(),t=to.getBoundingClientRect(),sz=Math.max(70,t.height*.7),im=document.createElement('img');im.src='assets/battle/'+name+'.png';im.className='fxp';
+  im.style.cssText=`left:${t.left-a.left+t.width/2-sz/2}px;top:${t.top-a.top+t.height*.4-sz/2}px;width:${sz}px`;ar.appendChild(im);
+  if(im.animate)im.animate([{transform:'scale(.2) rotate(-20deg)',opacity:0},{transform:'scale(1.1) rotate(5deg)',opacity:1,offset:.35},{transform:'scale(1) rotate(0)',opacity:0}],{duration:650});
+  setTimeout(()=>im.remove(),660)}
 async function runBattle(p){
   busy=true;let quit=false,wake=null;const pl=lineOf(p.line),el=ELEMENTS[pl.el];
   const eL=LINES[rnd(LINES.length)],eStage=Math.max(1,Math.min(4,p.stage-rnd(2))),eEl=ELEMENTS[eL.el];
   const ep=ensureTal({stage:eStage,lv:STAGE_LV[eStage-1]+rnd(3),rarity:'common'}),pMax=3+Math.floor(statOf(p,'hp')/45),eMax=5+Math.floor(statOf(ep,'hp')/45);let eHP=eMax,pHP=pMax;
   const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
-  const m=main(),px=Math.round(Math.max(84,Math.min(170,innerHeight*.27)));
+  const m=main(),px=Math.round(Math.max(120,Math.min(270,innerHeight*.46)));
   m.innerHTML=`<div class="arena" id="ar" style="--ec1:${el.color};--ec2:${eEl.color}"><div class="bmsg" id="bm"></div>
-   <div class="fighter en"><div class="plate">${nameTag({name:eL.names[eStage-1],el:eL.el,lv:ep.lv,stage:eStage,size:'s'})}<div class="bar hp"><i id="eh"></i></div><div class="hpt"><span>HP</span><span id="et"></span></div></div><div style="position:relative;padding-bottom:6px"><div class="ground"></div><div id="em"></div></div></div>
-   <div class="fighter pl"><div class="plate">${nameTag({name:pl.names[p.stage-1],el:pl.el,lv:p.lv,stage:p.stage,size:'s'})}<div class="bar hp"><i id="ph"></i></div><div class="hpt"><span>HP</span><span id="pt"></span></div></div><div style="position:relative;padding-bottom:6px"><div class="ground"></div><div id="pm"></div></div></div></div>
+   <div class="fighter en"><div class="fplate pe"><b class="pn">${eEl.icon} ${eL.names[eStage-1]}</b><span class="pl">Lv.${ep.lv}</span><div class="hpb"><i id="eh"></i><small id="et"></small></div></div><div class="mwrap"><div class="ground"></div><div id="em"></div></div></div>
+   <div class="fighter pl"><div class="mwrap"><div class="ground"></div><div id="pm"></div></div><div class="fplate pa"><b class="pn">${el.icon} ${pl.names[p.stage-1]}</b><span class="pl">Lv.${p.lv}</span><div class="hpb"><i id="ph"></i><small id="pt"></small></div></div></div></div>
    <div class="dock" id="dock"></div>`;
-  const em=monsterEl(eL.id,eStage,px),pm=monsterEl(p.line,p.stage,Math.round(px*.92));$('#em').appendChild(em);$('#pm').appendChild(pm);
+  const em=monsterEl(eL.id,eStage,px),pm=monsterEl(p.line,p.stage,Math.round(px*1.04));$('#em').appendChild(em);$('#pm').appendChild(pm);
   const ar=$('#ar'),dock=$('#dock');
-  const hud=()=>{$('#eh').style.width=Math.max(0,eHP/eMax*100)+'%';$('#ph').style.width=Math.max(0,pHP/pMax*100)+'%';$('#et').textContent=Math.max(0,eHP)+'/'+eMax;$('#pt').textContent=Math.max(0,pHP)+'/'+pMax};hud();
+  const hud=()=>{const ew=Math.max(0,eHP/eMax*100),pw=Math.max(0,pHP/pMax*100);$('#eh').style.width=ew+'%';$('#ph').style.width=pw+'%';$('#eh').classList.toggle('low',ew<35);$('#ph').classList.toggle('low',pw<35);$('#et').textContent=Math.max(0,eHP)+'/'+eMax;$('#pt').textContent=Math.max(0,pHP)+'/'+pMax};hud();
   const bm=t=>{$('#bm').textContent=t;narrate(t)};
   const num=(node,t,cls)=>{const a=ar.getBoundingClientRect(),q=node.getBoundingClientRect(),d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=t;d.style.left=(q.left-a.left+q.width*.4)+'px';d.style.top=(q.top-a.top+q.height*.2)+'px';ar.appendChild(d);setTimeout(()=>d.remove(),950)};
   window.BATT={ask(){if($('#layer').className)return;const s=modal('<div class="h2">Leave the battle?</div><div class="row" style="gap:10px;justify-content:center"><button class="btn" id="bs1" style="width:auto;padding:10px 26px">Stay</button><button class="btn g" id="bl1" style="width:auto;padding:10px 26px">Leave</button></div>');
@@ -165,10 +179,10 @@ async function runBattle(p){
     const r=await runChallenge(item,dock);if(quit||r.aborted)break;
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
       const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;
-      pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep(crit?'zap':'hit');ar.classList.add('shake');setTimeout(()=>ar.classList.remove('shake'),450);
+      pm.classList.add('atk');pm.play&&pm.play('atk');bShoot(ar,pm,em,pl.el,1);await sleep(420);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);bBurst(ar,em,sentence||crit?'fx_stars':'fx_burst');beep(crit?'zap':'hit');ar.classList.add('shake');setTimeout(()=>ar.classList.remove('shake'),450);
       num(em,'-'+dmg,'');bm(`${crit?'Critical! ⚡ ':''}Hit!`);hud();await sleep(550);pm.classList.remove('atk');em.classList.remove('hit');
     }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');num(pm,'Block!','heal');bm('Blocked! 🛡️');await sleep(650)}
-    else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('hurt');num(pm,'-1','');bm('Ouch! Try again next time!');hud();await sleep(550);pm.classList.remove('hit')}
+    else{pHP--;em.classList.add('atk');bShoot(ar,em,pm,eL.el,-1);await sleep(420);em.classList.remove('atk');pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);bBurst(ar,pm,'fx_burst');beep('hurt');num(pm,'-1','');bm('Ouch! Try again next time!');hud();await sleep(550);pm.classList.remove('hit')}
     addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));await reward(p,item.s?6:2,r.mode);
   }
   window.BATT=null;
