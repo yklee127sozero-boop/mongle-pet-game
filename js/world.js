@@ -11,6 +11,20 @@ const BIO={
   moon:{g:'#d2c8f2',g2:'#beb2e8',blk:['🌲','🪨'],dec:'🍄',n:'Moon Woods'},
   earth:{g:'#dcc08e',g2:'#cdae78',blk:['🪨','🌵'],dec:'💎',n:'Rocky Valley'}
 };
+/* 그림이 없는 지역용: 질감 있는 바닥을 코드로 그려요 (assets/world/{지역}_ground1/2.png 가 있으면 그게 우선) */
+const GTEX={};
+function gtex(b,v){const k=b+v;if(GTEX[k])return GTEX[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),B=BIO[b],r=wrng(b.length*977+v*131+b.charCodeAt(0));
+  x.fillStyle=B.g;x.fillRect(0,0,64,64);x.fillStyle=B.g2;x.globalAlpha=v?.22:.1;x.fillRect(0,0,64,64);x.globalAlpha=1;
+  const dots=(n,col,sz)=>{x.fillStyle=col;for(let i=0;i<n;i++){const a=r()*60+2,d=r()*60+2,z=sz*(.6+r()*.8);x.beginPath();x.ellipse(a,d,z,z*.7,0,0,7);x.fill()}};
+  const line=(n,col,w,len,arc)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';for(let i=0;i<n;i++){const a=r()*56+4,d=r()*56+4;x.beginPath();x.moveTo(a,d);if(arc)x.quadraticCurveTo(a+len/2,d-len*.5,a+len,d);else x.lineTo(a+len,d+(r()-.5)*4);x.stroke()}};
+  if(b==='wind'){line(9,'rgba(255,255,255,.75)',2.5,16,true);dots(7,'rgba(120,200,180,.28)',2.5)}
+  else if(b==='sun'){dots(16,'rgba(235,170,60,.35)',2.2);dots(6,'rgba(255,250,210,.6)',1.6);line(4,'rgba(230,160,50,.3)',2,14,true)}
+  else if(b==='electric'){dots(10,'rgba(210,180,40,.3)',2.4);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.lineJoin='round';for(let i=0;i<3;i++){const a=r()*40+8,d=r()*40+8;x.beginPath();x.moveTo(a,d);x.lineTo(a+6,d+5);x.lineTo(a+2,d+7);x.lineTo(a+9,d+14);x.stroke()}}
+  else if(b==='moon'){dots(8,'rgba(120,100,200,.25)',3.4);dots(10,'rgba(255,255,255,.7)',1.1);dots(4,'rgba(255,240,170,.9)',1.7)}
+  else if(b==='earth'){dots(12,'rgba(140,100,50,.32)',3);dots(7,'rgba(255,240,210,.45)',1.8);line(4,'rgba(120,80,40,.25)',1.5,12,false)}
+  else{dots(12,'rgba(0,0,0,.06)',3)}
+  x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,0,64,2);x.fillStyle='rgba(0,0,0,.05)';x.fillRect(0,62,64,2);
+  return GTEX[k]=c}
 const TILE={GRASS:0,TALL:1,BLOCK:2,PATH:3,CHEST:4,SHOP:5,HOUSE:6};
 let WMAP=null;
 function wrng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -103,7 +117,8 @@ function world(){
       const b=M.bio[y][x],k=M.t[y][x],X=x*T-ox,Y=y*T-oy,plaza=Math.hypot(x-WC,y-WC)<7;
       const core=Math.hypot(x-WC,y-WC)<3.6,gI=wimg(core?'plaza':plaza?'town_grass':b+'_ground'+((x+y)%2+1))||(plaza?wimg('plaza'):null);
       if(gI)cx.drawImage(gI,X,Y,T+1,T+1);
-      else{cx.fillStyle=plaza?'#bfe8a4':BIO[b].g;cx.fillRect(X,Y,T+1,T+1);if((x+y)%2){cx.fillStyle='rgba(0,0,0,.045)';cx.fillRect(X,Y,T+1,T+1)}cx.fillStyle='#000'}
+      else if(!plaza)cx.drawImage(gtex(b,(x+y)%2),X,Y,T+1,T+1);
+      else{cx.fillStyle='#bfe8a4';cx.fillRect(X,Y,T+1,T+1);cx.fillStyle='#000'}
       if(k===TILE.PATH){const pI=wimg('path');if(pI)cx.drawImage(pI,X,Y,T+1,T+1);else{cx.fillStyle='#e8d5b0';cx.fillRect(X,Y,T+1,T+1);cx.fillStyle='#dcc69a';cx.fillRect(X+T*.3,Y+T*.3,T*.12,T*.12);cx.fillStyle='#000'}}
       if(k===TILE.TALL){const tI=wimg(b+'_tall');if(tI)cx.drawImage(tI,X,Y,T+1,T+1);else{cx.fillStyle='rgba(40,140,60,.38)';cx.fillRect(X+2,Y+2,T-4,T-4);cx.fillStyle='#000';cx.font=`${T*.6}px serif`;cx.fillText('🌿',X+T/2,Y+T/2+1)}}
       else if(k===TILE.BLOCK||M.deco[y][x]){
