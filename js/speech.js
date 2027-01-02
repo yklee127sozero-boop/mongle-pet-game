@@ -7,7 +7,7 @@ const Speech={
   SR:window.SpeechRecognition||window.webkitSpeechRecognition,
   get supported(){return !!this.SR},
   speak(text,rate,onend){let d=false;const duck=v=>{try{if(typeof BGM!=='undefined'&&BGM){const b=(typeof S!=='undefined'&&S.settings.mv!=null)?S.settings.mv:.28;BGM.volume=v?b*.35:b}}catch(e){}};const end=()=>{duck(false);if(!d){d=true;onend&&onend()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||.8;u.onend=end;u.onerror=end;duck(true);speechSynthesis.speak(u);if(onend)setTimeout(end,Math.max(2500,text.length*160))}catch(e){end()}},
-  listen(ms,onPart){return new Promise(res=>{let done=false;try{const r=new this.SR();r.lang='en-US';r.interimResults=!!onPart;r.maxAlternatives=5;
+  listen(ms,onPart){return new Promise(resolve=>{const mute=v=>{try{if(typeof BGM!=='undefined'&&BGM){BGM.volume=v?0:((typeof S!=='undefined'&&S.settings.mv!=null)?S.settings.mv:.28)}}catch(e){}};mute(true);const res=o=>{mute(false);resolve(o)};let done=false;try{const r=new this.SR();r.lang='en-US';r.interimResults=!!onPart;r.maxAlternatives=5;
     r.onresult=e=>{const x=e.results[e.results.length-1];if(!x.isFinal&&onPart){try{onPart(x[0].transcript)}catch(_){}return}done=true;res({ok:true,alts:[...x].map(a=>a.transcript)})};
     r.onerror=e=>{if(!done){done=true;res({ok:false,error:e.error})}};
     r.onend=()=>{if(!done){done=true;res({ok:false,error:'nospeech'})}};
