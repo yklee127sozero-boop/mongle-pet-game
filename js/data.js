@@ -79,7 +79,8 @@ const WORLDS=[
  {id:'animals',stat:'hp',name:'Animal Land',icon:'🐾',items:[
   {w:'cat',e:'🐱',ko:'고양이'},{w:'dog',e:'🐶',ko:'강아지'},{w:'pig',e:'🐷',ko:'돼지'},{w:'cow',e:'🐮',ko:'소'},{w:'hen',e:'🐔',ko:'암탉'},
   {w:'fish',e:'🐟',ko:'물고기'},{w:'duck',e:'🦆',ko:'오리'},{w:'frog',e:'🐸',ko:'개구리'},{w:'bear',e:'🐻',ko:'곰'},{w:'lion',e:'🦁',ko:'사자'},
-  {w:'horse',e:'🐴',ko:'말'},{w:'sheep',e:'🐑',ko:'양'},{w:'rabbit',e:'🐰',ko:'토끼'},{w:'mouse',e:'🐭',ko:'쥐'},{w:'tiger',e:'🐯',ko:'호랑이'},{w:'monkey',e:'🐵',ko:'원숭이'},{w:'elephant',e:'🐘',ko:'코끼리'},{w:'bird',e:'🐦',ko:'새'},{w:'snake',e:'🐍',ko:'뱀'},{w:'turtle',e:'🐢',ko:'거북이'},{w:'bee',e:'🐝',ko:'벌'},{w:'butterfly',e:'🦋',ko:'나비'},{w:'penguin',e:'🐧',ko:'펭귄'},{w:'panda',e:'🐼',ko:'판다'},{w:'giraffe',e:'🦒',ko:'기린'},{w:'shark',e:'🦈',ko:'상어'},{w:'whale',e:'🐳',ko:'고래'},{w:'owl',e:'🦉',ko:'부엉이'},{w:'fox',e:'🦊',ko:'여우'},{w:'deer',e:'🦌',ko:'사슴'}]},
+  {w:'horse',e:'🐴',ko:'말'},{w:'sheep',e:'🐑',ko:'양'},{w:'rabbit',e:'🐰',ko:'토끼'},{w:'mouse',e:'🐭',ko:'쥐'},{w:'tiger',e:'🐯',ko:'호랑이'},{w:'monkey',e:'🐵',ko:'원숭이'},{w:'elephant',e:'🐘',ko:'코끼리'},{w:'bird',e:'🐦',ko:'새'},{w:'snake',e:'🐍',ko:'뱀'},{w:'turtle',e:'🐢',ko:'거북이'},{w:'bee',e:'🐝',ko:'벌'},{w:'butterfly',e:'🦋',ko:'나비'},{w:'penguin',e:'🐧',ko:'펭귄'},{w:'panda',e:'🐼',ko:'판다'},{w:'giraffe',e:'🦒',ko:'기린'},{w:'shark',e:'🦈',ko:'상어'},{w:'whale',e:'🐳',ko:'고래'},{w:'owl',e:'🦉',ko:'부엉이'},{w:'fox',e:'🦊',ko:'여우'},{w:'deer',e:'🦌',ko:'사슴'},
+  {w:'goat',e:'🐐',ko:'염소'}]},
  {id:'colors',stat:'spd',name:'Color Park',icon:'🎨',items:[
   {w:'red',e:'🔴',ko:'빨강'},{w:'blue',e:'🔵',ko:'파랑'},{w:'green',e:'🟢',ko:'초록'},{w:'yellow',e:'🟡',ko:'노랑'},
   {w:'pink',e:'🩷',ko:'분홍'},{w:'black',e:'⚫',ko:'검정'},{w:'white',e:'⚪',ko:'하양'},{w:'orange',e:'🟠',ko:'주황'},
@@ -87,7 +88,8 @@ const WORLDS=[
  {id:'food',stat:'hp',name:'Yummy Town',icon:'🍎',items:[
   {w:'apple',e:'🍎',ko:'사과'},{w:'milk',e:'🥛',ko:'우유'},{w:'egg',e:'🥚',ko:'달걀'},{w:'rice',e:'🍚',ko:'밥'},{w:'bread',e:'🍞',ko:'빵'},
   {w:'pizza',e:'🍕',ko:'피자'},{w:'cake',e:'🍰',ko:'케이크'},{w:'banana',e:'🍌',ko:'바나나'},{w:'grape',e:'🍇',ko:'포도'},{w:'candy',e:'🍬',ko:'사탕'},
-  {w:'water',e:'💧',ko:'물'},{w:'juice',e:'🧃',ko:'주스'},{w:'cookie',e:'🍪',ko:'쿠키'},{w:'soup',e:'🍲',ko:'국'},{w:'noodle',e:'🍜',ko:'국수'},{w:'cheese',e:'🧀',ko:'치즈'},{w:'meat',e:'🥩',ko:'고기'},{w:'carrot',e:'🥕',ko:'당근'},{w:'tomato',e:'🍅',ko:'토마토'},{w:'potato',e:'🥔',ko:'감자'},{w:'strawberry',e:'🍓',ko:'딸기'},{w:'watermelon',e:'🍉',ko:'수박'},{w:'lemon',e:'🍋',ko:'레몬'},{w:'peach',e:'🍑',ko:'복숭아'},{w:'corn',e:'🌽',ko:'옥수수'},{w:'icecream',e:'🍦',ko:'아이스크림'},{w:'burger',e:'🍔',ko:'햄버거'},{w:'chicken',e:'🍗',ko:'치킨'},{w:'fries',e:'🍟',ko:'감자튀김'}]},
+  {w:'water',e:'💧',ko:'물'},{w:'juice',e:'🧃',ko:'주스'},{w:'cookie',e:'🍪',ko:'쿠키'},{w:'soup',e:'🍲',ko:'국'},{w:'noodle',e:'🍜',ko:'국수'},{w:'cheese',e:'🧀',ko:'치즈'},{w:'meat',e:'🥩',ko:'고기'},{w:'carrot',e:'🥕',ko:'당근'},{w:'tomato',e:'🍅',ko:'토마토'},{w:'potato',e:'🥔',ko:'감자'},{w:'strawberry',e:'🍓',ko:'딸기'},{w:'watermelon',e:'🍉',ko:'수박'},{w:'lemon',e:'🍋',ko:'레몬'},{w:'peach',e:'🍑',ko:'복숭아'},{w:'corn',e:'🌽',ko:'옥수수'},{w:'icecream',e:'🍦',ko:'아이스크림'},{w:'burger',e:'🍔',ko:'햄버거'},{w:'chicken',e:'🍗',ko:'치킨'},{w:'fries',e:'🍟',ko:'감자튀김'},
+  {w:'pineapple',e:'🍍',ko:'파인애플'},{w:'pear',e:'🍐',ko:'배'},{w:'broccoli',e:'🥦',ko:'브로콜리'},{w:'donut',e:'🍩',ko:'도넛'},{w:'cupcake',e:'🧁',ko:'컵케이크'}]},
  {id:'numbers',stat:'def',name:'Number Hill',icon:'🔢',items:[
   {w:'one',e:'1️⃣',ko:'하나'},{w:'two',e:'2️⃣',ko:'둘'},{w:'three',e:'3️⃣',ko:'셋'},{w:'four',e:'4️⃣',ko:'넷'},{w:'five',e:'5️⃣',ko:'다섯'},
   {w:'six',e:'6️⃣',ko:'여섯'},{w:'seven',e:'7️⃣',ko:'일곱'},{w:'eight',e:'8️⃣',ko:'여덟'},{w:'nine',e:'9️⃣',ko:'아홉'},{w:'ten',e:'🔟',ko:'열'},
@@ -100,7 +102,8 @@ const WORLDS=[
   {w:'up',e:'⬆️',ko:'위로'},{w:'down',e:'⬇️',ko:'아래로'},{w:'left',e:'⬅️',ko:'왼쪽'},{w:'right',e:'➡️',ko:'오른쪽'},{w:'go',e:'🟢',ko:'가요'},{w:'stop',e:'🛑',ko:'멈춰요'}]},
  {id:'game',stat:'atk',name:'Engmon Words',icon:'🎮',items:[
   {w:'attack',e:'⚔️',ko:'공격'},{w:'catch',e:'🎯',ko:'잡다'},{w:'ball',e:'🔴',ko:'공'},{w:'shop',e:'🏪',ko:'상점'},{w:'map',e:'🗺️',ko:'지도'},
-  {w:'win',e:'🏆',ko:'이기다'},{w:'gem',e:'💎',ko:'보석'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'}]},
+  {w:'win',e:'🏆',ko:'이기다'},{w:'gem',e:'💎',ko:'보석'},{w:'level',e:'🆙',ko:'레벨'},{w:'power',e:'💥',ko:'힘'},{w:'friend',e:'🤝',ko:'친구'},
+  {w:'treasure',e:'💰',ko:'보물'}]},
  {id:'life',stat:'spd',name:'Real Life',icon:'🗽',items:[
   {s:'Hi! How are you?',e:'👋',ko:'안녕! 잘 지내?'},{s:'I am fine, thank you.',e:'😊',ko:'잘 지내요, 고마워요'},
   {s:'What is your name?',e:'🏷️',ko:'이름이 뭐예요?'},{s:'Can I have water, please?',e:'💧',ko:'물 주세요'},
@@ -119,9 +122,11 @@ const WORLDS=[
  {id:'family',stat:'def',name:'Family Home',icon:'👪',items:[
   {w:'mom',e:'👩',ko:'엄마'},{w:'dad',e:'👨',ko:'아빠'},{w:'baby',e:'👶',ko:'아기'},{w:'boy',e:'👦',ko:'소년'},{w:'girl',e:'👧',ko:'소녀'},{w:'grandma',e:'👵',ko:'할머니'},{w:'grandpa',e:'👴',ko:'할아버지'},{w:'teacher',e:'🧑‍🏫',ko:'선생님'},{w:'doctor',e:'🧑‍⚕️',ko:'의사'},{w:'police',e:'👮',ko:'경찰'},{w:'king',e:'🤴',ko:'왕'},{w:'queen',e:'👸',ko:'여왕'}]},
  {id:'things',stat:'hp',name:'Things Shop',icon:'🎒',items:[
-  {w:'house',e:'🏠',ko:'집'},{w:'door',e:'🚪',ko:'문'},{w:'bed',e:'🛏️',ko:'침대'},{w:'chair',e:'🪑',ko:'의자'},{w:'bag',e:'🎒',ko:'가방'},{w:'hat',e:'🎩',ko:'모자'},{w:'shoes',e:'👟',ko:'신발'},{w:'socks',e:'🧦',ko:'양말'},{w:'shirt',e:'👕',ko:'셔츠'},{w:'umbrella',e:'☂️',ko:'우산'},{w:'clock',e:'⏰',ko:'시계'},{w:'phone',e:'📱',ko:'전화기'},{w:'key',e:'🔑',ko:'열쇠'},{w:'cup',e:'☕',ko:'컵'},{w:'spoon',e:'🥄',ko:'숟가락'},{w:'toy',e:'🧸',ko:'장난감'}]},
+  {w:'house',e:'🏠',ko:'집'},{w:'door',e:'🚪',ko:'문'},{w:'bed',e:'🛏️',ko:'침대'},{w:'chair',e:'🪑',ko:'의자'},{w:'bag',e:'🎒',ko:'가방'},{w:'hat',e:'🎩',ko:'모자'},{w:'shoes',e:'👟',ko:'신발'},{w:'socks',e:'🧦',ko:'양말'},{w:'shirt',e:'👕',ko:'셔츠'},{w:'umbrella',e:'☂️',ko:'우산'},{w:'clock',e:'⏰',ko:'시계'},{w:'phone',e:'📱',ko:'전화기'},{w:'key',e:'🔑',ko:'열쇠'},{w:'cup',e:'☕',ko:'컵'},{w:'spoon',e:'🥄',ko:'숟가락'},{w:'toy',e:'🧸',ko:'장난감'},
+  {w:'gift',e:'🎁',ko:'선물'},{w:'toothbrush',e:'🪥',ko:'칫솔'},{w:'coin',e:'🪙',ko:'동전'}]},
  {id:'nature',stat:'def',name:'Sky & Nature',icon:'🌤️',items:[
-  {w:'sun',e:'☀️',ko:'해'},{w:'moon',e:'🌙',ko:'달'},{w:'star',e:'⭐',ko:'별'},{w:'cloud',e:'☁️',ko:'구름'},{w:'rain',e:'🌧️',ko:'비'},{w:'snow',e:'❄️',ko:'눈'},{w:'wind',e:'🌬️',ko:'바람'},{w:'tree',e:'🌳',ko:'나무'},{w:'flower',e:'🌸',ko:'꽃'},{w:'fire',e:'🔥',ko:'불'},{w:'mountain',e:'⛰️',ko:'산'},{w:'sea',e:'🌊',ko:'바다'},{w:'rainbow',e:'🌈',ko:'무지개'},{w:'leaf',e:'🍃',ko:'잎'},{w:'rock',e:'🪨',ko:'바위'}]},
+  {w:'sun',e:'☀️',ko:'해'},{w:'moon',e:'🌙',ko:'달'},{w:'star',e:'⭐',ko:'별'},{w:'cloud',e:'☁️',ko:'구름'},{w:'rain',e:'🌧️',ko:'비'},{w:'snow',e:'❄️',ko:'눈'},{w:'wind',e:'🌬️',ko:'바람'},{w:'tree',e:'🌳',ko:'나무'},{w:'flower',e:'🌸',ko:'꽃'},{w:'fire',e:'🔥',ko:'불'},{w:'mountain',e:'⛰️',ko:'산'},{w:'sea',e:'🌊',ko:'바다'},{w:'rainbow',e:'🌈',ko:'무지개'},{w:'leaf',e:'🍃',ko:'잎'},{w:'rock',e:'🪨',ko:'바위'},
+  {w:'clover',e:'🍀',ko:'클로버'}]},
  {id:'transport',stat:'spd',name:'Vroom Station',icon:'🚗',items:[
   {w:'car',e:'🚗',ko:'자동차'},{w:'bus',e:'🚌',ko:'버스'},{w:'train',e:'🚆',ko:'기차'},{w:'plane',e:'✈️',ko:'비행기'},{w:'ship',e:'🚢',ko:'배'},{w:'bike',e:'🚲',ko:'자전거'},{w:'truck',e:'🚚',ko:'트럭'},{w:'rocket',e:'🚀',ko:'로켓'},{w:'taxi',e:'🚕',ko:'택시'},{w:'helicopter',e:'🚁',ko:'헬리콥터'}]},
  {id:'actions',stat:'atk',name:'Action Field',icon:'🏃',items:[
@@ -133,8 +138,14 @@ const WORLDS=[
  {id:'school',stat:'def',name:'School Yard',icon:'🏫',items:[
   {w:'school',e:'🏫',ko:'학교'},{w:'book',e:'📚',ko:'책'},{w:'pen',e:'🖊️',ko:'펜'},{w:'pencil',e:'✏️',ko:'연필'},{w:'paper',e:'📄',ko:'종이'},{w:'scissors',e:'✂️',ko:'가위'},{w:'ruler',e:'📏',ko:'자'},{w:'computer',e:'💻',ko:'컴퓨터'},{w:'music',e:'🎵',ko:'음악'},{w:'crayon',e:'🖍️',ko:'크레용'}]},
  {id:'daily',stat:'atk',name:'My Day',icon:'📅',items:[
-  {s:'I wake up at seven.',e:'⏰',ko:'나는 일곱 시에 일어나요'},{s:'I brush my teeth.',e:'🪥',ko:'나는 양치질을 해요'},{s:'I wash my face.',e:'🚿',ko:'나는 세수를 해요'},{s:'I eat breakfast.',e:'🍳',ko:'나는 아침을 먹어요'},{s:'I go to school.',e:'🏫',ko:'나는 학교에 가요'},{s:'I play with my friends.',e:'🧒',ko:'나는 친구들과 놀아요'},{s:'I draw a picture.',e:'🖍️',ko:'나는 그림을 그려요'},{s:'I sing a song.',e:'🎤',ko:'나는 노래를 불러요'},{s:'I read a story.',e:'📖',ko:'나는 이야기를 읽어요'},{s:'I take a bath.',e:'🛁',ko:'나는 목욕을 해요'},{s:'I go to bed.',e:'🛏️',ko:'나는 잠자리에 들어요'},{s:'Good night, mom.',e:'🌙',ko:'엄마, 잘 자요'}]}
+  {s:'I wake up at seven.',e:'⏰',ko:'나는 일곱 시에 일어나요'},{s:'I brush my teeth.',e:'🪥',ko:'나는 양치질을 해요'},{s:'I wash my face.',e:'🚿',ko:'나는 세수를 해요'},{s:'I eat breakfast.',e:'🍳',ko:'나는 아침을 먹어요'},{s:'I go to school.',e:'🏫',ko:'나는 학교에 가요'},{s:'I play with my friends.',e:'🧒',ko:'나는 친구들과 놀아요'},{s:'I draw a picture.',e:'🖍️',ko:'나는 그림을 그려요'},{s:'I sing a song.',e:'🎤',ko:'나는 노래를 불러요'},{s:'I read a story.',e:'📖',ko:'나는 이야기를 읽어요'},{s:'I take a bath.',e:'🛁',ko:'나는 목욕을 해요'},{s:'I go to bed.',e:'🛏️',ko:'나는 잠자리에 들어요'},{s:'Good night, mom.',e:'🌙',ko:'엄마, 잘 자요'}]},
+ {id:'counter',stat:'spd',name:'Food Counter',icon:'🍔',bg:'counter',items:[
+  {s:'I want a hamburger, please.',e:'🍔',ko:'햄버거 주세요',bg:'counter'},{s:'French fries, please.',e:'🍟',ko:'감자튀김 주세요',bg:'counter'},{s:'I want a cola, please.',e:'🥤',ko:'콜라 주세요',bg:'counter'},{s:'Can I have an ice cream?',e:'🍦',ko:'아이스크림 먹어도 돼요?',bg:'counter'},{s:'I want a donut.',e:'🍩',ko:'도넛 주세요',bg:'counter'},{s:'How much is it?',e:'💰',ko:'얼마예요?',bg:'counter'},{s:'Here you are.',e:'🤲',ko:'여기 있어요',bg:'counter'},{s:'It looks yummy!',e:'😋',ko:'맛있어 보여요!',bg:'counter'},{s:'One cupcake, please.',e:'🧁',ko:'컵케이크 하나 주세요',bg:'counter'},{s:'Thank you very much!',e:'🙏',ko:'정말 고마워요!',bg:'counter'}]},
+ {id:'restaurant',stat:'def',name:'Restaurant',icon:'🍽️',bg:'restaurant',items:[
+  {s:'Can I have water, please?',e:'💧',ko:'물 주세요',bg:'restaurant'},{s:'A table for two, please.',e:'🪑',ko:'두 명 자리 주세요',bg:'restaurant'},{s:'Can I see the menu?',e:'📋',ko:'메뉴 볼 수 있어요?',bg:'restaurant'},{s:'I want spaghetti.',e:'🍝',ko:'스파게티 주세요',bg:'restaurant'},{s:'I want a salad.',e:'🥗',ko:'샐러드 주세요',bg:'restaurant'},{s:'The food is yummy!',e:'😋',ko:'음식이 맛있어요!',bg:'restaurant'},{s:'Can I have a spoon?',e:'🥄',ko:'숟가락 주세요',bg:'restaurant'},{s:'More water, please.',e:'🫗',ko:'물 더 주세요',bg:'restaurant'},{s:'The bill, please.',e:'🧾',ko:'계산서 주세요',bg:'restaurant'},{s:'Thank you. Bye-bye!',e:'👋',ko:'고마워요. 안녕히 계세요!',bg:'restaurant'}]}
 ];
 const STAGE_SIZE=5; // 한 스테이지에 나오는 문제 수
 const ALL_WORDS=WORLDS.flatMap(w=>w.items);
+const ICN={'heart':'heart','tree':'tree','tiger':'tiger','red':'red','pizza':'pizza','banana':'banana','cow':'cow','sing':'sing','mountain':'mountain','treasure':'treasure','apple':'apple','diamond':'diamond','rabbit':'rabbit','bag':'bag','pineapple':'pineapple','six':'six','giraffe':'giraffe','lion':'lion','key':'key','star':'star','bread':'bread','ship':'ship','shoes':'shoes','gem':'gem','milk':'milk','frog':'frog','up':'up','four':'four','clock':'clock','monkey':'monkey','eight':'eight','elephant':'elephant','pear':'pear','seven':'seven','fish':'fish','zero':'zero','win':'win','water':'water','rain':'rain','cupcake':'cupcake','play':'play','plane':'plane','two':'two','mouse':'mouse','umbrella':'umbrella','one':'one','sheep':'sheep','bear':'bear','icecream':'icecream','triangle':'triangle','bike':'bike','toothbrush':'toothbrush','flower':'flower','train':'train','grape':'grape','house':'house','rice':'rice','broccoli':'broccoli','duck':'duck','music':'music','goat':'goat','watermelon':'watermelon','nine':'nine','leaf':'leaf','coin':'coin','cheese':'cheese','burger':'burger','gift':'gift','donut':'donut','rainbow':'rainbow','book':'book','horse':'horse','cloud':'cloud','clover':'clover','carrot':'carrot','down':'down','cat':'cat','square':'square','strawberry':'strawberry','hen':'hen','fox':'fox','left':'left','car':'car','egg':'egg','right':'right','five':'five','three':'three','pig':'pig','dog':'dog','sun':'sun','pencil':'pencil','moon':'moon','cake':'cupcake','ball':'play','read':'book','circle':'red'};
+function picHTML(it){const f=it.w&&ICN[it.w];return f?`<img class="pimg" src="assets/icons/w_${f}.png" alt="">`:it.e}
 const SENTENCES=ALL_WORDS.filter(x=>x.s);

@@ -81,15 +81,15 @@ function ballImg(k,px){const e=BALLS[k].e;return `<img class="bimg" style="width
 
 /* 모달/시트 */
 function modal(html){const l=$('#layer');l.className='on mid';l.innerHTML=`<div class="sheet">${html}</div>`;return l.firstChild}
-function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}
+function closeLayer(){const l=$('#layer');l.className='';l.style.backgroundImage='';l.innerHTML=''}
 
 /* ★ 읽기 챌린지: 그림+단어를 보고 소리 내어 읽기 (음성 인식) → 2번 틀리면 골라 누르기로 전환 */
 function runChallenge(item,host){return new Promise(resolve0=>{
   window.BGMHOLD=true;try{if(BGM)BGM.volume=0}catch(e){}
-  const resolve=v=>{window.BGMHOLD=false;try{applyVol()}catch(e){}resolve0(v)};
-  const layer=host||$('#layer');if(!host)layer.className='on';const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
+  const resolve=v=>{const l0=$('#layer');if(l0){l0.classList.remove('scene');l0.style.backgroundImage=''}window.BGMHOLD=false;try{applyVol()}catch(e){}resolve0(v)};
+  const layer=host||$('#layer');if(!host){layer.className='on';if(item.bg){layer.classList.add('scene');layer.style.backgroundImage=`url(assets/scenes/${item.bg}.jpg)`}}const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
   const target=item.s||item.w;let wrong=0,mode='speak';
-  layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
+  layer.innerHTML=`<div class="sheet"><div class="pic">${picHTML(item)}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
   const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
   const showWord=()=>{$('#cw',layer).textContent=mode==='speak'?target:'❓'};
   let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}

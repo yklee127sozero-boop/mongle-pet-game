@@ -8,7 +8,7 @@ function memory(){
    <div class="mem-grid" id="mg" style="--cols:${cols};--rows:${rows}"></div><div class="msg" id="mmm">Find the picture and its word!</div></div>`;
   let first=null,lock=false,moves=0,found=0;
   cards.forEach((c,i)=>{
-    const el=h(`<button class="mc" data-i="${i}" data-k="${c.k}"><div class="mci"><div class="mcf mcb">❓</div><div class="mcf mcv ${c.t}">${c.t==='pic'?`<span>${c.it.e}</span>`:`<b class="${c.it.w.length>7?'sm':''}">${c.it.w}</b>`}</div></div></button>`);
+    const el=h(`<button class="mc" data-i="${i}" data-k="${c.k}"><div class="mci"><div class="mcf mcb">❓</div><div class="mcf mcv ${c.t}">${c.t==='pic'?`<span>${picHTML(c.it)}</span>`:`<b class="${c.it.w.length>7?'sm':''}">${c.it.w}</b>`}</div></div></button>`);
     el.onclick=async()=>{
       if(lock||el.classList.contains('up')||el.classList.contains('done'))return;
       el.classList.add('up');beep('tap');Speech.speak(c.it.w);
