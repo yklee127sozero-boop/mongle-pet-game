@@ -125,7 +125,8 @@ function study(wid){
 async function runStage(w,i,items){
   const pet=activePet();if(!pet){toast('Awaken a monster first! 💎');go('eggs');return}
   busy=true;let perfect=0;const before=statOf(pet,w.stat);
-  for(const it of shuffle(items)){const r=await runChallenge(it);if(r.wrong===0)perfect++;addTrain(pet,w.stat,(it.s?2:1)*(r.mode==='speak'?1:.5)*(r.wrong===0?1.5:1));await reward(pet,it.s?15:5,r.mode)}
+  let quitS=false;for(const it of shuffle(items)){const r=await runChallenge(it,null,{x:true});if(r.aborted){quitS=true;break}if(r.wrong===0)perfect++;addTrain(pet,w.stat,(it.s?2:1)*(r.mode==='speak'?1:.5)*(r.wrong===0?1.5:1));await reward(pet,it.s?15:5,r.mode)}
+  if(quitS){busy=false;go('study',w.id);return}
   const gain=statOf(pet,w.stat)-before;
   const stars=perfect>=items.length?3:perfect>=Math.ceil(items.length/2)?2:1,key=w.id+'-'+i,coins=stars*3;
   S.stars[key]=Math.max(S.stars[key]||0,stars);S.coins+=coins;if(stars>=2){S.balls.red++;toast('+1 🔴 ball')}save();beep('win');busy=false;

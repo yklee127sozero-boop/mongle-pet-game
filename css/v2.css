@@ -467,3 +467,34 @@ body.rm .explore2{animation:none}
 .pimg{height:1.05em;width:auto;max-width:1.4em;object-fit:contain;vertical-align:middle;pointer-events:none;-webkit-user-drag:none}
 .pic .pimg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 #layer.scene{background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;background-color:transparent!important}
+
+/* ===== 자막(노래방)식 읽기 챌린지: 큰 글자 중앙 패널 + 이미지 버튼 ===== */
+.kctl{display:contents}
+#layer .sheet.kara:has(#cw){position:relative;display:flex!important;flex-direction:column;justify-content:flex-end;grid-template-columns:none!important;width:100%!important;height:100%;max-width:none!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 calc(14px + var(--sar)) calc(10px + var(--sab)) calc(14px + var(--sal))!important}
+#layer .sheet.kara>.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:0;padding-top:6px;font-size:clamp(64px,34vh,170px)!important;line-height:1}
+#layer .sheet.kara>.pic .pimg{height:1em;max-height:100%;max-width:1.5em}
+#layer .sheet.kara.sc>.pic{visibility:hidden}
+#layer .sheet.kara .kbar{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,1.6vw,16px);width:100%}
+#layer .sheet.kara #ca{display:contents}
+#layer .sheet.kara .kp{flex:1 1 0;min-width:0;min-height:clamp(92px,31vh,132px);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-content:center;justify-items:center;row-gap:1px;padding:4px clamp(8px,2vw,20px);border:14px solid transparent;border-image:url(../assets/ui/kp_panel.png) 46 fill/22px stretch}
+#layer .sheet.kara .kp .word{grid-column:1/3;margin:0;text-align:center;font-size:clamp(28px,11.5vh,60px)!important;line-height:1.06;font-weight:900;color:#5b3a1e;text-shadow:0 2px 0 rgba(255,255,255,.75)}
+#layer .sheet.kara .kp .word.long{font-size:clamp(24px,9.4vh,50px)!important;line-height:1.08}
+.kw{transition:color .15s}.kw.hit{color:#1f9d55}
+#layer .sheet.kara .kp .ko{grid-column:1/3;min-height:0;margin:0;text-align:center;font:800 clamp(13px,4.6vh,20px)/1.15 var(--font);color:#9a7350}
+#layer .sheet.kara .kp .heard{grid-column:1;margin:0;min-height:1.2em;max-width:100%;font-size:clamp(12px,3.8vh,16px);text-align:center}
+#layer .sheet.kara .kp .msg{grid-column:2;margin:0;min-height:1.2em;max-width:100%;font:800 clamp(11px,3.4vh,14px)/1.2 var(--font);color:#9a7350;text-align:center}
+#layer .sheet.kara .listen{order:-1;flex:none;width:clamp(54px,19vh,80px);height:clamp(54px,19vh,80px);margin:0;font-size:0;opacity:1;animation:none;background:url(../assets/ui/kp_mic.png) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+#layer .sheet.kara .listen.on{background-image:url(../assets/ui/kp_mic_on.png);animation:kmic 1s ease-in-out infinite}
+@keyframes kmic{50%{transform:scale(1.1)}}
+#layer .sheet.kara .kctl{display:flex;flex-direction:column;gap:6px;flex:none}
+.kbtn{border:0;cursor:pointer;font:900 clamp(12px,3.8vh,16px)/1 var(--font);width:clamp(118px,21vw,168px);height:clamp(38px,12vh,48px);background:center/100% 100% no-repeat;color:#1f7a64;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2));-webkit-tap-highlight-color:transparent}
+.kbtn:active{transform:scale(.96)}
+.kbtn.lis{background-image:url(../assets/ui/kp_listen.png);padding:0 6px 0 38%;text-align:left;white-space:nowrap}
+.kbtn.ok{background-image:url(../assets/ui/kp_listen.png);padding:0 6px 0 0;text-align:center;white-space:nowrap;color:#2f8f1e}
+.kbtn.ok{background:#fbf3ec;border:3px solid #cdb79c;border-radius:999px;box-sizing:border-box}
+#layer .sheet.kara #op{order:5;flex:1 1 100%;display:flex;gap:8px;margin:0}
+#layer .sheet.kara #op .opt{flex:1;padding:8px 4px;font-size:clamp(16px,5vh,22px)}
+.cx{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top,0px));right:calc(14px + var(--sar));width:clamp(38px,12vh,50px);height:clamp(38px,12vh,50px);border:0;padding:0;background:url(../assets/ui/kp_x.png) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+#layer.on:not(.scene):has(.sheet.kara){background:rgba(40,20,50,.62)}
+#layer .sheet.kara>.pic .pimg{height:clamp(90px,34vh,170px);width:auto;max-height:none;max-width:70vw;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+#layer.on:not(.scene):has(.sheet.kara){background:rgba(40,20,50,.72)}

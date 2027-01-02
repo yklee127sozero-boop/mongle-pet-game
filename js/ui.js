@@ -84,15 +84,22 @@ function modal(html){const l=$('#layer');l.className='on mid';l.innerHTML=`<div 
 function closeLayer(){const l=$('#layer');l.className='';l.style.backgroundImage='';l.innerHTML=''}
 
 /* ★ 읽기 챌린지: 그림+단어를 보고 소리 내어 읽기 (음성 인식) → 2번 틀리면 골라 누르기로 전환 */
-function runChallenge(item,host){return new Promise(resolve0=>{
+function runChallenge(item,host,opts){opts=opts||{};return new Promise(resolve0=>{
   window.BGMHOLD=true;try{if(BGM)BGM.volume=0}catch(e){}
   const resolve=v=>{const l0=$('#layer');if(l0){l0.classList.remove('scene');l0.style.backgroundImage=''}window.BGMHOLD=false;try{applyVol()}catch(e){}resolve0(v)};
   const layer=host||$('#layer');if(!host){layer.className='on';if(item.bg){layer.classList.add('scene');layer.style.backgroundImage=`url(assets/scenes/${item.bg}.jpg)`}}const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
   const target=item.s||item.w;let wrong=0,mode='speak';
-  layer.innerHTML=`<div class="sheet"><div class="pic">${picHTML(item)}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
+  const kara=!host;
+  layer.innerHTML=kara
+   ?`<div class="sheet kara ${item.bg?'sc':''}">${opts.x?'<button class="cx" id="cx" aria-label="close"></button>':''}<div class="pic">${picHTML(item)}</div><div class="kbar"><div class="kp"><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="heard" id="heard"></div><div class="msg" id="cm"></div></div><div id="ca"></div></div></div>`
+   :`<div class="sheet"><div class="pic">${picHTML(item)}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div class="heard" id="heard"></div><div id="ca"></div></div>`;
+  const cx=$('#cx',layer);if(cx)cx.onclick=()=>{if(window.__chal)window.__chal.abort()};
+  const nw=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+  const words=()=>nw(target);
+  const paint=(heardTxt)=>{const hs=new Set(nw(heardTxt||''));const el=$('#cw',layer);if(!el)return;el.innerHTML=target.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:`<span class="kw${hs.has(nw(w)[0])?' hit':''}">${w}</span>`).join('')};
   const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
-  const showWord=()=>{$('#cw',layer).textContent=mode==='speak'?target:'❓'};
-  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}
+  const showWord=()=>{if(mode==='speak')paint('');else $('#cw',layer).textContent='❓'};
+  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');paint(target);msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}
   window.__chal={abort:()=>{if(!fin){fin=true;lid++;closeIt();resolve({wrong:99,mode,aborted:true})}}};
   const sheetEl=layer.firstChild;let lid=0;
   const setHeard=(t,c)=>{const b=$('#heard',layer);if(b){b.textContent=t;b.className='heard '+c}};
@@ -102,25 +109,25 @@ function runChallenge(item,host){return new Promise(resolve0=>{
     for(let n=0;n<4;n++){
       if(fin||my!==lid||layer.firstChild!==sheetEl||mode!=='speak')return;
       const ls=$('#ls',layer);if(ls)ls.classList.add('on');msg('Your turn! Say it 🎤');setHeard('🎤 Listening…','');
-      const r=await Speech.listen(6000,t=>{const b=$('#heard',layer);if(b){b.textContent='👂 '+t+' …';b.className='heard hi'}});
+      const r=await Speech.listen(6000,t=>{const b=$('#heard',layer);if(b){b.textContent='👂 '+t+' …';b.className='heard hi'}paint(t)});
       if(ls)ls.classList.remove('on');
       if(fin||my!==lid||layer.firstChild!==sheetEl)return;
       if(r.ok&&Speech.match(item,r.alts)){setHeard('✅ '+r.alts[0],'ok');finish();return}
       if(r.error&&!/no-speech|nospeech|aborted/.test(r.error)){msg('Mic is off — tap ✅ after you read it!');showBtn();return}
-      wrong++;if(r.ok){beep('bad');setHeard('❌ I heard “'+r.alts[0]+'”','no');msg('Try again!');await sleep(1200)}else setHeard('… no sound heard','no')
+      paint('');wrong++;if(r.ok){beep('bad');setHeard('❌ I heard “'+r.alts[0]+'”','no');msg('Try again!');await sleep(1200)}else setHeard('… no sound heard','no')
     }
     msg('Tap ✅ when you are done!');showBtn();
   }
   function draw(){
     showWord();const ca=$('#ca',layer);
     if(mode==='speak'){
-      ca.innerHTML='<div class="listen" id="ls">🎤</div><button class="btn g" id="bl" style="font-size:14px;padding:8px">🔊 Listen again</button><button class="btn gr" id="bm" style="font-size:14px;padding:8px">✅ I said it!</button>';
+      ca.innerHTML=kara?'<div class="listen" id="ls"></div><div class="kctl"><button class="kbtn lis" id="bl">Listen again</button><button class="kbtn ok" id="bm">✅ I said it!</button></div>':'<div class="listen" id="ls">🎤</div><div class="kctl"><button class="btn g" id="bl" style="font-size:14px;padding:8px">🔊 Listen again</button><button class="btn gr" id="bm" style="font-size:14px;padding:8px">✅ I said it!</button></div>';
       $('#bl',layer).onclick=()=>{Speech.speak(target,.8,()=>autoListen())};
       const bm=$('#bm',layer);bm.onclick=()=>finish();if(Speech.supported&&S.settings.speech)bm.style.display='none';
     }else{
       const pool=item.s?SENTENCES:ALL_WORDS.filter(x=>x.w),
             opts=shuffle([item,...shuffle(pool.filter(x=>x!==item)).slice(0,2)]);
-      ca.innerHTML='<button class="btn g" id="bl">🔊 Listen</button><div class="opts" id="op"></div>';
+      ca.innerHTML=(kara?'<div class="kctl"><button class="kbtn lis" id="bl">Listen</button></div>':'<div class="kctl"><button class="btn g" id="bl">🔊 Listen</button></div>')+'<div class="opts" id="op"></div>';
       $('#bl',layer).onclick=()=>Speech.speak(target);
       opts.forEach(o=>{const t=o.s||o.w,b=h(`<button class="opt">${t}</button>`);
         b.onclick=()=>{if(o===item){b.classList.add('good');finish()}else{b.classList.add('bad');wrong++;beep('bad');msg('Try again!')}};$('#op',layer).appendChild(b)});
