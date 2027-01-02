@@ -300,11 +300,11 @@ async function encounter(forceEl){
   if(Object.values(S.balls).every(x=>x<=0)){toast('No balls! Study to win some 🔴');return}
   busy=true;beep('encounter');const pet=activePet(),L=(forceEl?(()=>{const a=LINES.filter(x=>x.el===forceEl);return a[rnd(a.length)]})():LINES[rnd(LINES.length)]),stage=pickWeighted([{w:60,s:1},{w:28,s:2},{w:10,s:3},{w:2,s:4}]).s,rar=pickWeighted(RARITY),el=ELEMENTS[L.el],name=L.names[stage-1];
   let tries=3,caught=false;const m=main();
-  m.innerHTML=`<div class="card center"><div class="row">${nameTag({name:name,el:L.el,stage:stage,rarity:rar.id,size:'m'})}</div>
-   <div id="wm" style="position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
-   <div class="msg" id="hm"></div><div class="ko" id="hk"></div><div class="row" style="justify-content:center;gap:8px" id="bt"></div>
-   <button class="btn g" id="run">🏃 Run away</button></div>`;
-  const wm=$('#wm'),mon=monsterEl(L.id,stage,150);wm.appendChild(mon);
+  $('#app').classList.add('focus','fullmain');
+  m.innerHTML=`<div class="enc" style="--ec:${el.color}"><div class="enc-top">${nameTag({name:name,el:L.el,stage:stage,rarity:rar.id,size:'m'})}</div>
+   <div id="wm"></div>
+   <div class="enc-dock"><div class="enc-msg"><div class="msg" id="hm"></div><div class="ko" id="hk"></div></div><div class="enc-bt" id="bt"></div><button class="btn g" id="run">🏃 Run</button></div></div>`;
+  const wm=$('#wm'),mon=monsterEl(L.id,stage,230);wm.appendChild(mon);
   const msg=t=>{$('#hm').textContent=t;narrate(t)};
   const wild=`A wild ${name} appears!`;msg(wild);Speech.speak(wild);await sleep(900);
   const pickBall=()=>new Promise(res=>{const bt=$('#bt');bt.innerHTML='';

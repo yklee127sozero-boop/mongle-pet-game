@@ -357,3 +357,18 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .lobby .night{z-index:7;inset:0;border-radius:0}
 .scene.sleeping .abar,.scene.sleeping .explore2,.scene.sleeping .col,.scene.sleeping .hchip{z-index:8}
 body.rm .explore2{animation:none}
+
+/* ===== 몬스터 만남 (가로 전체화면) ===== */
+.enc{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--ec,#7ccf5a) 28%,#fff) 0,#fff6e0 60%),linear-gradient(#dff3ff,#fff3d6);overflow:hidden}
+.enc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#a7dd72,#79c04a);z-index:0}
+.enc-top{position:relative;z-index:2;display:flex;justify-content:center;padding:calc(8px + var(--sat)) 64px 0}
+#wm{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:visible}
+#wm .mon{--px:min(46vh,300px)!important}
+.enc-dock{position:relative;z-index:3;display:flex;align-items:center;gap:10px;background:rgba(255,246,222,.96);border-top:3px solid #b9763a;padding:6px calc(10px + var(--sar)) calc(6px + var(--sab)) calc(10px + var(--sal));min-height:clamp(70px,22vh,96px)}
+.enc-msg{flex:1;min-width:0;text-align:left}
+.enc-msg .msg{font:800 clamp(14px,4vh,20px) var(--font);color:#5a3418}
+.enc-msg .ko{font-size:12px;color:#8a5a30}
+.enc-bt{display:flex;gap:8px}
+.enc-bt .tile{min-width:72px;min-height:56px;padding:4px 10px!important;font-size:12px}
+.enc-bt .tile .big{height:34px}
+.enc-dock #run{width:auto;min-width:72px;margin:0;padding:6px 14px;min-height:48px}
