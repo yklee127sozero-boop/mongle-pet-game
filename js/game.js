@@ -9,8 +9,8 @@ function render(arg){
   $('#back').classList.toggle('hide',!(arg||['maze','hunt','world','together','battle'].includes(screen)));
   $('#back').onclick=()=>{if(screen==='battle'&&window.BATT){BATT.ask();return}go(screen==='study'&&arg?'study':'home')};
   $('#app').classList.toggle('intro',screen==='title');document.body.classList.toggle('ttl-on',screen==='title');
-  $('#app').classList.toggle('focus',['world','battle','maze','together'].includes(screen));
-  $('#app').classList.toggle('fullmain',['world','battle'].includes(screen));
+  $('#app').classList.toggle('focus',['world','battle','maze','together','home'].includes(screen));
+  $('#app').classList.toggle('fullmain',['world','battle','home'].includes(screen));
   main().scrollTop=0;main().className=screen;({title:titleScreen,starter,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
   if(['box','eggs','dex'].includes(screen))addTabs();
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));

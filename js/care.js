@@ -1,9 +1,9 @@
 /* ---------- 🐾 몬스터 돌보기 (다마고치형) ----------
    상태: food(포만감) joy(행복) clean(청결) energy(에너지) bond(친밀도) — 모두 0~100
    원칙: 오래 안 와도 죽거나 진화가 취소되지 않아요 (바닥값 25 아래로는 내려가지 않아요). */
-const FOODS=[{id:'apple',e:'🍎',w:'Apple',ko:'사과',food:24,joy:3},{id:'milk',e:'🥛',w:'Milk',ko:'우유',food:16,joy:6},{id:'water',e:'💧',w:'Water',ko:'물',food:10,joy:2}];
-const SNACKS=[{id:'cookie',e:'🍪',w:'Cookie',ko:'쿠키',joy:18,food:6,cost:6},{id:'cake',e:'🍰',w:'Cake',ko:'케이크',joy:28,food:8,cost:12}];
-const TOYS=[{id:'ball',e:'⚽',w:'Ball',ko:'공',cost:0},{id:'bear',e:'🧸',w:'Teddy',ko:'곰인형',cost:0},{id:'kite',e:'🪁',w:'Kite',ko:'연',cost:20},{id:'robot',e:'🤖',w:'Robot',ko:'로봇',cost:30}];
+const FOODS=[{id:'apple',e:'🍎',w:'Apple',ko:'사과',food:24,joy:3},{id:'banana',e:'🍌',w:'Banana',ko:'바나나',food:22,joy:4},{id:'carrot',e:'🥕',w:'Carrot',ko:'당근',food:20,joy:2},{id:'chicken',e:'🍗',w:'Chicken',ko:'치킨',food:30,joy:5},{id:'fish',e:'🐟',w:'Fish',ko:'생선',food:26,joy:4},{id:'milk',e:'🥛',w:'Milk',ko:'우유',food:16,joy:6},{id:'water',e:'💧',w:'Water',ko:'물',food:10,joy:2}];
+const SNACKS=[{id:'cookie',e:'🍪',w:'Cookie',ko:'쿠키',joy:18,food:6,cost:6},{id:'icecream',e:'🍦',w:'Ice cream',ko:'아이스크림',joy:22,food:4,cost:8},{id:'jelly',e:'🍮',w:'Jelly',ko:'젤리',joy:20,food:5,cost:8},{id:'candy',e:'🍬',w:'Candy',ko:'별사탕',joy:24,food:3,cost:10},{id:'cake',e:'🍰',w:'Cake',ko:'케이크',joy:28,food:8,cost:12}];
+const TOYS=[{id:'ball',e:'⚽',w:'Ball',ko:'공',cost:0},{id:'bear',e:'🧸',w:'Teddy',ko:'곰인형',cost:0},{id:'car',e:'🚗',w:'Car',ko:'자동차',cost:20}];
 const HOUSE=[{id:'bed',e:'🛏️',w:'Bed',ko:'침대',cost:0,slot:'r'},{id:'bowl',e:'🥣',w:'Bowl',ko:'밥그릇',cost:0,slot:'l'},{id:'wbowl',e:'🚰',w:'Water bowl',ko:'물그릇',cost:10,slot:'l2'},
  {id:'toybox',e:'🧰',w:'Toy box',ko:'장난감 상자',cost:15,slot:'r2'},{id:'tub',e:'🛁',w:'Tub',ko:'목욕통',cost:20,slot:'r3'},{id:'toilet',e:'🚽',w:'Toilet',ko:'화장실',cost:20,slot:'l3'},
  {id:'plant',e:'🪴',w:'Plant',ko:'화분',cost:12,slot:'w1'},{id:'lamp',e:'🪔',w:'Lamp',ko:'램프',cost:14,slot:'w2'},{id:'frame',e:'🖼️',w:'Picture',ko:'그림 액자',cost:16,slot:'w3'},{id:'rug',e:'🟫',w:'Rug',ko:'러그',cost:18,slot:'f'}];
@@ -40,4 +40,4 @@ async function careXp(p,key,gate){
 function xpPop(t){
   const pm=document.querySelector('#pm');if(!pm)return;const q=pm.getBoundingClientRect(),d=document.createElement('div');
   d.className='xpf';d.textContent=t;d.style.left=(q.left+q.width/2)+'px';d.style.top=(q.top+q.height*.15)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
-  const bar=document.querySelector('.xp .bar');if(bar){bar.classList.add('up');setTimeout(()=>bar.classList.remove('up'),700)}}
+  const bar=document.querySelector('.xbar');if(bar){bar.classList.add('up');setTimeout(()=>bar.classList.remove('up'),700)}}
