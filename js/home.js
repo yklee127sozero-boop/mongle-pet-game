@@ -120,6 +120,7 @@ function home(){
   /* 트레이 버튼 */
   document.querySelectorAll('#tray button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;beep('tap');
     if(mode==='bath'&&a!=='bath'){if(soap){soap.remove();soap=null}mode=''}
+    if(c.sleep&&a!=='sleep'){toggleSleep();hud()}   /* 자는 중에 다른 버튼을 누르면 먼저 깨워요 */
     if(a==='sleep'){mode='';closePop();toggleSleep();hud();return}
     if(a==='bath'){if(mode==='bath'){if(soap){soap.remove();soap=null}mode='';hud()}else startBath();return}
     if(mode===a){mode='';closePop();hud();return}mode=a;openPop(a);hud()});
