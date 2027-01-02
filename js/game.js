@@ -115,10 +115,10 @@ function study(wid){
   if(!wid){
     m.innerHTML='<div class="row stg-games"><button class="btn b2" data-go="maze">🧭 Maze Escape</button><button class="btn b2" data-go="memory">🃏 Memory Match</button></div><div class="grid g2" id="wg"></div>';
     WORLDS.forEach(w=>{const n=chunk(w.items,STAGE_SIZE).length,st=chunk(w.items,STAGE_SIZE).reduce((a,_,i)=>a+(S.stars[w.id+'-'+i]||0),0);
-      const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3} · ${STAT_INFO[w.stat].e}${STAT_INFO[w.stat].n}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
+      const t=h(`<button class="tile${w.bg?' scn':''}"${w.bg?` style="--sc:url(../assets/scenes/${w.bg}.jpg)"`:''}><span class="big">${w.bg?'':w.icon}</span>${w.name}<small>⭐ ${st} / ${n*3} · ${STAT_INFO[w.stat].e}${STAT_INFO[w.stat].n}</small></button>`);t.onclick=()=>go('study',w.id);$('#wg').appendChild(t)});
     return}
   const w=WORLDS.find(x=>x.id===wid);
-  m.innerHTML=`<div class="card center"><div style="font-size:44px">${w.icon}</div><div class="h2">${w.name}</div><small>Training: ${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n} (${STAT_INFO[w.stat].ko})</small></div><div class="grid" id="sg"></div>`;
+  m.innerHTML=`<div class="card center">${w.bg?`<div class="sc-ban" style="background-image:url(assets/scenes/${w.bg}.jpg)"></div>`:`<div style="font-size:44px">${w.icon}</div>`}<div class="h2">${w.name}</div><small>Training: ${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n} (${STAT_INFO[w.stat].ko})</small></div><div class="grid" id="sg"></div>`;
   chunk(w.items,STAGE_SIZE).forEach((items,i)=>{const s=S.stars[wid+'-'+i]||0;
     const t=h(`<button class="btn ${i%2?'b2':''}">Stage ${i+1} &nbsp; <span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`);t.onclick=()=>runStage(w,i,items);$('#sg').appendChild(t)});
 }

@@ -13,7 +13,7 @@ function practiceSetup(){
   m.innerHTML=`<div class="card"><div class="h2">Pick a world</div><div class="grid g2" id="pw"></div></div>`;
   const mix=h(`<button class="tile"><span class="big">🎲</span>Mix<small>all words</small></button>`);
   mix.onclick=()=>practiceRun(ALL_WORDS.filter(x=>x.w),null);$('#pw').appendChild(mix);
-  WORLDS.forEach(w=>{const t=h(`<button class="tile"><span class="big">${w.icon}</span>${w.name}<small>${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n}</small></button>`);
+  WORLDS.forEach(w=>{const t=h(`<button class="tile${w.bg?' scn':''}"${w.bg?` style="--sc:url(../assets/scenes/${w.bg}.jpg)"`:''}><span class="big">${w.bg?'':w.icon}</span>${w.name}<small>${STAT_INFO[w.stat].e} ${STAT_INFO[w.stat].n}</small></button>`);
     t.onclick=()=>practiceRun(w.items,w);$('#pw').appendChild(t)});
 }
 function practiceRun(pool,world){

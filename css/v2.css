@@ -498,3 +498,9 @@ body.rm .explore2{animation:none}
 #layer.on:not(.scene):has(.sheet.kara){background:rgba(40,20,50,.62)}
 #layer .sheet.kara>.pic .pimg{height:clamp(90px,34vh,170px);width:auto;max-height:none;max-width:70vw;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 #layer.on:not(.scene):has(.sheet.kara){background:rgba(40,20,50,.72)}
+
+/* 상황극 월드: 스터디 아이콘 = 배경 장면 */
+.tile.scn{background:linear-gradient(rgba(30,15,5,0) 38%,rgba(30,15,5,.78)),var(--sc) center 30%/cover no-repeat!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75);border:2px solid #fff;overflow:hidden}
+.tile.scn .big{display:block;height:clamp(34px,13vh,60px);font-size:0!important}
+.tile.scn small{color:#ffeccc!important}
+.sc-ban{width:min(100%,360px);aspect-ratio:2.2/1;margin:0 auto 6px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(60,30,60,.3);background:center/cover no-repeat;max-height:22vh}
