@@ -64,7 +64,7 @@ const LINES=[
  {id:'moon6',el:'moon',animal:'moth',names:['Fuzzle','Moonwing','Lunamoth','Silkenova']},
  {id:'moon7',el:'moon',animal:'cloud hippo',names:['Snooze','Dozey','Nimbippo','Dreamhippo']}
 ];
-const STAGE_LV=[1,4,10,20];               // 1~4단계가 되는 레벨 (튜닝용)
+const STAGE_LV=[1,3,8,16];               // 1~4단계가 되는 레벨 (튜닝용)
 const STAGE_NAMES=['Baby','Child','Teen','Final'];
 const RARITY=[
  {id:'common',name:'Common',w:70,mult:1,color:'#9aa5b1'},

@@ -8,9 +8,9 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[
 /* 효과음 (WebAudio 합성) */
 let AC;
 function sfxNote(t,f,d,o){o=o||{};const a=AC.createOscillator(),g=AC.createGain();a.type=o.type||'triangle';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);
-  const v=o.v||.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);a.connect(g);g.connect(AC.destination);a.start(t);a.stop(t+d+.02)}
+  const v=o.v||.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);a.connect(g);g.connect(AC.__dest||AC.destination);a.start(t);a.stop(t+d+.02)}
 function sfxNoise(t,d,v,fq){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);
-  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||1200;const g=AC.createGain();g.gain.value=v||.15;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t)}
+  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||1200;const g=AC.createGain();g.gain.value=v||.15;s.connect(f);f.connect(g);g.connect(AC.__dest||AC.destination);s.start(t)}
 const SFX={
   ok:t=>{sfxNote(t,660,.09);sfxNote(t+.08,990,.16)},
   bad:t=>{sfxNote(t,300,.22,{type:'sawtooth',to:160,v:.08})},
@@ -30,7 +30,7 @@ const SFX={
   step:t=>{sfxNoise(t,.05,.05,400)},
   encounter:t=>{[392,392,523].forEach((f,i)=>sfxNote(t+i*.09,f,.09,{type:'square',v:.07}));sfxNote(t+.3,784,.3,{type:'square',v:.07})}
 };
-function beep(k){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();(SFX[k]||SFX.tap)(AC.currentTime)}catch(e){}}
+function beep(k){if(!S.settings.sound)return;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const mg=AC.createGain();mg.connect(AC.destination);window.__sfxGain=mg;AC.__dest=mg}if(AC.state==='suspended')AC.resume();if(window.__sfxGain)window.__sfxGain.gain.value=S.settings.sv==null?1:S.settings.sv;(SFX[k]||SFX.tap)(AC.currentTime)}catch(e){}}
 
 /* 몬스터 (이미지가 있으면 사용, 없으면 임시 그림) */
 const imgOK={},framesOK={};
@@ -84,13 +84,14 @@ function modal(html){const l=$('#layer');l.className='on mid';l.innerHTML=`<div 
 function closeLayer(){const l=$('#layer');l.className='';l.innerHTML=''}
 
 /* ★ 읽기 챌린지: 그림+단어를 보고 소리 내어 읽기 (음성 인식) → 2번 틀리면 골라 누르기로 전환 */
-function runChallenge(item){return new Promise(resolve=>{
-  const layer=$('#layer');layer.className='on';
+function runChallenge(item,host){return new Promise(resolve=>{
+  const layer=host||$('#layer');if(!host)layer.className='on';const closeIt=()=>{host?(host.innerHTML=''):closeLayer()};
   const target=item.s||item.w;let wrong=0,mode='speak';
   layer.innerHTML=`<div class="sheet"><div class="pic">${item.e}</div><div class="word ${target.length>12?'long':''}" id="cw"></div><div class="ko">${S.settings.ko?item.ko:''}</div><div class="msg" id="cm"></div><div id="ca"></div></div>`;
   const msg=t=>{const m=$('#cm',layer);if(m)m.textContent=t};
   const showWord=()=>{$('#cw',layer).textContent=mode==='speak'?target:'❓'};
-  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeLayer();resolve({wrong,mode})},800)}
+  let fin=false;function finish(){if(fin)return;fin=true;beep('ok');$('#cw',layer).textContent=target;msg('Great! ⭐');noteStat(item,wrong===0);const sh=layer.firstChild;setTimeout(()=>{if(layer.firstChild===sh)closeIt();resolve({wrong,mode})},800)}
+  window.__chal={abort:()=>{if(!fin){fin=true;lid++;closeIt();resolve({wrong:99,mode,aborted:true})}}};
   const sheetEl=layer.firstChild;let lid=0;
   async function autoListen(){
     if(!Speech.supported||!S.settings.speech||fin)return;const my=++lid;
@@ -143,7 +144,7 @@ function narrate(t){if(S.settings.read===false)return;const c=uiClean(t);if(c.le
 
 /* 배경음악 */
 let BGM;const bgmOn=()=>S.settings.music!==false;
-function bgmStart(){if(!bgmOn())return;try{if(!BGM){BGM=new Audio(A('assets/audio/meadow.mp3'));BGM.loop=true;BGM.volume=.28}BGM.play().catch(()=>{})}catch(e){}}
+function bgmStart(){if(!bgmOn())return;try{if(!BGM){BGM=new Audio(A('assets/audio/meadow.mp3'));BGM.loop=true;BGM.volume=S.settings.mv==null?.28:S.settings.mv}BGM.play().catch(()=>{})}catch(e){}}
 function bgmStop(){try{BGM&&BGM.pause()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.hidden?bgmStop():(window.__bgmGo&&bgmStart())});
 /* 자동재생: 먼저 시도하고, 브라우저가 막으면 첫 터치에서 시작 */

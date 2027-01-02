@@ -1,11 +1,14 @@
 /* ---------- 📦 내 몬스터 보관함 + 🍬 캔디(키우기 아이템) ---------- */
 function noteBest(p){S.best=S.best||{};const s=talentStars(p);if(s>(S.best[p.line]||0))S.best[p.line]=s}
+let FILT='';
+function filterBar(){return `<div class="chips" id="fb"><button class="chip ${FILT?'':'on'}" data-f="">All</button>`+Object.keys(ELEMENTS).map(k=>`<button class="chip ${FILT===k?'on':''}" data-f="${k}" style="--ec:${ELEMENTS[k].color}" aria-label="${ELEMENTS[k].name}">${elBadge(k,28)}</button>`).join('')+'</div>'}
+function bindFilter(fn){document.querySelectorAll('#fb .chip').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;fn()})}
 function box(){
   const m=main();S.pets.forEach(noteBest);
   if(!S.pets.length){m.innerHTML='<div class="card center"><p>No monsters yet!</p><button class="btn" data-go="eggs">💎 Go to Gems</button></div>';return}
-  m.innerHTML=`<div class="card center"><div class="h2">📦 My Monsters (${S.pets.length})</div><small>🍬 Candy ×${S.candy||0} · Tap a monster to raise it!</small></div><div class="grid g3" id="bx"></div>`;
-  S.pets.map((p,i)=>({p,i})).sort((a,b)=>(b.i===S.active)-(a.i===S.active)||talentStars(b.p)-talentStars(a.p)||b.p.lv-a.p.lv).forEach(({p,i})=>{
-    const L=lineOf(p.line),r=rarOf(p.rarity),t=h(`<button class="tile" style="padding:6px;position:relative;${i===S.active?'outline:3px solid #ff8fb3':''}">${elBadge(L.el,22)}<span class="rar" style="background:${r.color};font-size:9px">${r.name}</span><div class="mslot"></div><b style="font-size:12px">${L.names[p.stage-1]}</b><small style="opacity:1;color:#8b7a6a">Lv.${p.lv}</small><div class="stars" style="font-size:12px;color:#ffb300;letter-spacing:1px">${starStr(talentStars(p))}</div></button>`);
+  m.innerHTML=`<div class="row" style="margin:2px 2px 4px"><b class="h2" style="margin:0">My Monsters (${S.pets.length})</b><span class="sp"></span><small>🍬 Candy ×${S.candy||0}</small></div>${filterBar()}<div class="grid" id="bx"></div>`;bindFilter(box);
+  S.pets.map((p,i)=>({p,i})).filter(({p})=>!FILT||lineOf(p.line).el===FILT).sort((a,b)=>(b.i===S.active)-(a.i===S.active)||talentStars(b.p)-talentStars(a.p)||b.p.lv-a.p.lv).forEach(({p,i})=>{
+    const L=lineOf(p.line),r=rarOf(p.rarity),t=h(`<button class="tile mcard ${i===S.active?'part':''}" style="--ec:${ELEMENTS[L.el].color}">${elBadge(L.el,24)}<span class="rar" style="background:${r.color};font-size:9px">${r.name}</span><div class="mslot"></div><b style="font-size:12px">${L.names[p.stage-1]}</b><div class="meta"><span>Lv.${p.lv}</span><span class="stg">${[1,2,3,4].map(n=>`<i class="${n<=p.stage?'on':''}"></i>`).join('')}</span></div><div class="stars" style="font-size:12px;color:#ffb300;letter-spacing:1px">${starStr(talentStars(p))}</div>${i===S.active?'<div class="meta" style="color:#2f7a1e">★ Partner</div>':''}</button>`);
     $('.mslot',t).appendChild(monsterEl(p.line,p.stage,66));t.onclick=()=>petDetail(i);$('#bx').appendChild(t)});
 }
 function petDetail(i){

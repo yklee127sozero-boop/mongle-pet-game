@@ -11,21 +11,21 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <title>Engmon</title>
 <meta name="claude:search" content="A kids' English-learning monster raising game for ages 5 to 7: collect random elemental gems, awaken them by reading words aloud, study word worlds, battle by reading words and sentences, and evolve creatures through four stages. Uses speech recognition with a tap-to-choose fallback. Skeleton version with placeholder art.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/v2.css">
 </head>
 <body>
 <div id="rot"><img class="rimg" alt="" style="display:none"><div class="ph">📱</div><b>Turn your phone sideways!</b><small>폰을 옆으로 돌려 주세요 🔄</small></div>
 <div id="app">
-  <header id="hdr"><button id="back" class="ic" aria-label="Back">◀</button><div id="title">Engmon</div><div id="coins">🪙 0</div></header>
+  <header id="hdr"><button id="back" class="ic" aria-label="Back">◀</button><div id="title">Engmon</div><div id="coins">🪙 0</div><button id="gear" class="ic" aria-label="Parent zone"><span>⚙️</span></button></header>
   <main id="main"></main>
   <nav id="nav">
     <button data-go="home"><i>🏠</i>Home</button>
+    <button data-go="world"><i>🗺️</i>Explore</button>
     <button data-go="study"><i>📚</i>Study</button>
     <button data-go="battle"><i>⚔️</i>Battle</button>
-    <button data-go="eggs"><i>💎</i>Gems</button>
     <button data-go="box"><i>📦</i>Monsters</button>
-    <button data-go="dex"><i>📖</i>Dex</button>
-    <button data-go="settings"><i>⚙️</i>Setup</button>
   </nav>
 </div>
 <div id="layer"></div>
@@ -38,6 +38,8 @@
 <script src="js/ui.js"></script>
 <script src="js/world.js"></script>
 <script src="js/together.js"></script>
+<script src="js/care.js"></script>
+<script src="js/home.js"></script>
 <script src="js/box.js"></script>
 <script src="js/game.js"></script>
 <script>try{FX.init(document.getElementById("fx"))}catch(e){}</script>

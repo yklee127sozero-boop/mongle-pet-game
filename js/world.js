@@ -47,12 +47,12 @@ function wimg(n){let e=WIMG[n];if(e===undefined){e=WIMG[n]={im:new Image(),ok:fa
 function world(){
   if(!WMAP)WMAP=buildWorld();const M=WMAP,W=wState(),m=main();
   if(!W.act||W.actDay!==W.day){const a=M.chests.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}W.act=a.slice(0,10);W.actDay=W.day;save()}   // 하루 10개만 ★
-  m.innerHTML=`<div class="card" style="padding:8px"><div class="row" style="margin-bottom:6px"><b id="wb"></b><span class="sp"></span><span id="wbl"></span></div>
-   <canvas id="wc" style="width:100%;height:min(56vh,480px);border-radius:14px;display:block;touch-action:none"></canvas>
-   <div id="dp" style="display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:6px;justify-content:center;margin-top:8px">
+  m.innerHTML=`<div class="card" style="padding:0"><div class="wtop"><b id="wb"></b><span id="wbl" class="wbl"></span></div><canvas id="wmini" class="wmini" width="84" height="84"></canvas>
+   <canvas id="wc" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
+   <div id="dp" style="display:grid;gap:4px">
     <span></span><button class="tile dpb" data-d="up">⬆️</button><span></span>
     <button class="tile dpb" data-d="left">⬅️</button><button class="tile dpb" data-d="down">⬇️</button><button class="tile dpb" data-d="right">➡️</button></div>
-   <small>🎁 Open chests to win balls! Walk in tall grass to meet wild monsters.</small></div>`;
+   <div class="whint">🎁 Chests = balls · Tall grass = wild monsters</div></div>`;
   const cv=$('#wc'),cx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
   function fit(){const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}fit();
   const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let held=null,stepT=0,from=[W.x,W.y],moving=false,face=1,fdir='down';
@@ -72,7 +72,9 @@ function world(){
   let trail=[[W.x,W.y]];
   const solid=(x,y)=>x<0||y<0||x>=WSIZE||y>=WSIZE||M.t[y][x]===TILE.BLOCK||M.t[y][x]===TILE.SHOP||M.t[y][x]===TILE.HOUSE;
   const opened=()=>new Set(W.opened);
-  const hud=()=>{const b=M.bio[W.y][W.x],e=ELEMENTS[b];$('#wb').textContent=Math.hypot(W.x-WC,W.y-WC)<7?'🏘️ Engmon Town':(e?e.icon:'')+' '+BIO[b].n;
+  const mm=document.createElement('canvas');mm.width=mm.height=WSIZE;{const x=mm.getContext('2d');for(let yy=0;yy<WSIZE;yy++)for(let xx=0;xx<WSIZE;xx++){const t=M.t[yy][xx],b=BIO[M.bio[yy][xx]];x.fillStyle=t===TILE.BLOCK?'#6b8a55':t===TILE.PATH?'#f3dfa8':t===TILE.TALL?'#5fae4a':b.g;x.fillRect(xx,yy,1,1)}}
+  function mini(){const c=$('#wmini');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,84,84);const R=22,sx=Math.max(0,Math.min(WSIZE-2*R,W.x-R)),sy=Math.max(0,Math.min(WSIZE-2*R,W.y-R));x.drawImage(mm,sx,sy,2*R,2*R,0,0,84,84);const k=84/(2*R);x.fillStyle='#fff';x.strokeStyle='#e0245e';x.lineWidth=2;x.beginPath();x.arc((W.x-sx+.5)*k,(W.y-sy+.5)*k,4,0,7);x.fill();x.stroke()}
+  const hud=()=>{mini();const b=M.bio[W.y][W.x],e=ELEMENTS[b];$('#wb').textContent=Math.hypot(W.x-WC,W.y-WC)<7?'🏘️ Engmon Town':(e?e.icon:'')+' '+BIO[b].n;
     $('#wbl').innerHTML=Object.keys(BALLS).map(k=>`<span style="display:inline-flex;align-items:center;gap:2px">${ballImg(k,18)}${S.balls[k]}</span>`).join(' ')+' 🎁'+Math.max(0,W.act.length-W.opened.filter(x=>W.act.includes(x)).length)};hud();
   async function arrive(){
     const tt=M.t[W.y][W.x],id=W.y*WSIZE+W.x;W.steps++;hud();save();

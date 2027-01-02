@@ -4,44 +4,35 @@ let screen='title',busy=false,encBack='hunt';
 const main=()=>$('#main');
 function go(name,arg){if(busy)return;screen=name;render(arg)}
 function render(arg){
-  $('#coins').innerHTML=(COINIMG?'<img class="coinimg" src="assets/ui/coin.png" alt="">':'🪙')+' '+S.coins;
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===screen));
-  $('#back').classList.toggle('hide',!(arg||screen==='maze'||screen==='hunt'||screen==='world'||screen==='together'));
-  $('#back').onclick=()=>go(screen==='study'&&arg?'study':(screen==='maze'?'home':'home'));
-  $('#app').classList.toggle('intro',screen==='title');
+  $('#coins').innerHTML=(COINIMG?'<img class="coinimg" src="assets/ui/coin.png" alt="">':'🪙')+'<span>'+S.coins+'</span>';
+  const navOf={eggs:'box',dex:'box',hunt:'world',maze:'study',together:'home',settings:''}[screen]||screen;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===navOf));
+  $('#back').classList.toggle('hide',!(arg||['maze','hunt','world','together','battle'].includes(screen)));
+  $('#back').onclick=()=>{if(screen==='battle'&&window.BATT){BATT.ask();return}go(screen==='study'&&arg?'study':'home')};
+  $('#app').classList.toggle('intro',screen==='title');document.body.classList.toggle('ttl-on',screen==='title');
+  $('#app').classList.toggle('focus',['world','battle','maze','together'].includes(screen));
+  $('#app').classList.toggle('fullmain',['world','battle'].includes(screen));
   main().scrollTop=0;main().className=screen;({title:titleScreen,starter,home,eggs,study,battle,dex,settings,maze,hunt,world,together,box})[screen](arg);
+  if(['box','eggs','dex'].includes(screen))addTabs();
   main().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#title').textContent={title:'Engmon',starter:'Your first gem',home:'Engmon',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Setup',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
+  $('#title').textContent={title:'Engmon',starter:'Your first gem',home:'',eggs:'Gems',study:'Study',battle:'Battle',dex:'Monster Dex',settings:'Parent zone',maze:'Maze Escape',hunt:'Shop',world:'Explore',together:'Together',box:'My Monsters'}[screen];
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#gear').onclick=()=>go('settings');
+function addTabs(){const m=main(),cur=screen,t=h(`<div class="tabs"><button data-go="box">${ic('monsters',24)}Monsters</button><button data-go="eggs">${ic('gems',24)}Gems</button><button data-go="dex">${ic('dex',24)}Dex</button></div>`);t.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.go===cur)});m.insertBefore(t,m.firstChild)}
 
 /* ---------- 공통: XP 지급 + 진화 연출 ---------- */
 async function reward(pet,base,mode){
   const r=gainXP(pet,base*(mode==='speak'?1:.5));if(r.evolved)await showEvolve(pet,r.from);return r}
 function showEvolve(pet,from){return new Promise(async res=>{
-  const L=lineOf(pet.line);beep('evo');
-  const s=modal('<div class="h2">✨ Evolution! ✨</div><div id="ev"></div><div class="word long" id="en"></div><div class="ko" id="ek"></div><div id="eb"></div>');
-  const ev=$('#ev',s);ev.appendChild(monsterEl(pet.line,from,150));await sleep(1100);
-  ev.innerHTML='';const m=monsterEl(pet.line,pet.stage,170);m.classList.add('flash');ev.appendChild(m);
+  const L=lineOf(pet.line),el=ELEMENTS[L.el];beep('evo');let skipR=null;const wait=ms=>Promise.race([sleep(ms),new Promise(r=>skipR=r)]);
+  const s=modal(`<div class="cine" style="--ec:${el.color}"><div class="rays"></div><div class="h2">✨ Evolution! ✨</div><div id="ev"></div><div class="word long" id="en"></div><div class="ko" id="ek"></div><div id="eb"></div></div>`);
+  const ev=$('#ev',s),old=monsterEl(pet.line,from,150);old.classList.add('glow','shake');ev.appendChild(old);
+  const sk=h('<button class="btn g" style="width:auto;padding:4px 18px;min-height:38px;font-size:13px;margin:4px auto">Skip ▶</button>');sk.onclick=()=>skipR&&skipR();$('#eb',s).appendChild(sk);
+  await wait(1300);
+  $('#app').classList.add('shake');setTimeout(()=>$('#app').classList.remove('shake'),450);try{FX.confetti&&FX.confetti()}catch(e){}
+  ev.innerHTML='';const m=monsterEl(pet.line,pet.stage,170);m.classList.add('flash','glow','pop');ev.appendChild(m);beep('win');
   $('#en',s).textContent=L.names[pet.stage-1];$('#ek',s).textContent=STAGE_NAMES[pet.stage-1]+' form!';Speech.speak(L.names[pet.stage-1]);
-  const b=h('<button class="btn">OK!</button>');b.onclick=()=>{closeLayer();res()};$('#eb',s).appendChild(b)})}
-
-/* ---------- HOME ---------- */
-function home(){
-  const p=activePet(),m=main();
-  if(!p){m.innerHTML=`<div class="card center"><div class="h2">Welcome! 👋</div><p>You have ${S.eggs.length} gem${S.eggs.length===1?'':'s'}.<br>Read words aloud to awaken one!</p><button class="btn" data-go="eggs">💎 Go to Gems</button></div>`;return}
-  const L=lineOf(p.line),r=rarOf(p.rarity),el=ELEMENTS[L.el],nextLv=STAGE_LV[p.stage];
-  m.innerHTML=`<div class="card center"><div id="pm"></div><div class="tagrow" id="pn">${nameTag({name:L.names[p.stage-1],el:L.el,lv:p.lv,stage:p.stage,rarity:p.rarity,size:'l'})}</div>
-   <div class="bar" style="margin:8px 0"><i style="width:${p.xp/need(p.lv)*100}%"></i></div><small>XP ${p.xp} / ${need(p.lv)}${nextLv?` · next form at Lv.${nextLv}`:' · Final form!'}</small>${statsHTML(p)}</div>
-   <div class="grid g2"><button class="btn" data-go="study">📚 Study</button><button class="btn b2" data-go="battle">⚔️ Battle</button>
-   <button class="btn b2" data-go="hunt">🎯 Shop</button><button class="btn b2" data-go="maze">🧭 Maze</button></div>
-   <button class="btn" data-go="world" style="margin:8px 0">🗺️ Explore the World!</button>
-   <button class="btn b2" data-go="together" style="margin-bottom:8px">👨‍👦 Play with Dad!</button>
-   <div class="card"><div class="h2">My Monsters</div><div class="row" id="team" style="flex-wrap:wrap"></div></div>`;
-  const mon=monsterEl(p.line,p.stage,190);mon.onclick=()=>{Speech.speak(L.names[p.stage-1]);toast('🔊 '+L.names[p.stage-1])};$('#pm').appendChild(mon);
-  S.pets.forEach((q,i)=>{const b=h(`<button class="tile" style="padding:6px;${i===S.active?'outline:3px solid #ff8fb3':''}"></button>`);
-    b.appendChild(monsterEl(q.line,q.stage,56));b.onclick=()=>{S.active=i;save();home()};$('#team').appendChild(b)});
-}
+  const eb=$('#eb',s);eb.innerHTML='';const b=h('<button class="btn">OK!</button>');b.onclick=()=>{closeLayer();res()};eb.appendChild(b)})}
 
 /* ---------- GEMS (구 알) ---------- */
 function eggs(){
@@ -62,11 +53,13 @@ async function hatch(i){
   const paint=()=>{m.innerHTML=`<div class="card center"><div class="h2">Awakening…</div><div id="he"></div><div class="h2 stars">${'🥚'.repeat(0)}${'●'.repeat(done)}${'○'.repeat(5-done)}</div><p>Read each word to wake the gem!</p></div>`;$('#he').appendChild(eggEl(egg.el,egg.rarity,130,true))};
   paint();await sleep(500);
   for(const it of items){await runChallenge(it);done++;paint();await sleep(350)}
-  const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)];
+  m.innerHTML=`<div class="card center"><div class="gemstage" style="--ec:${ELEMENTS[egg.el].color}"><div class="h2">💎 …!</div><div id="he" class="cine"><div class="rays"></div></div></div></div>`;
+  {const g2=eggEl(egg.el,egg.rarity,150);g2.classList.add('shake','glow');$('#he').appendChild(g2)}beep('gem');try{FX.confetti&&FX.confetti()}catch(e){}await sleep(1100);
+  const lines=LINES.filter(l=>l.el===egg.el),L=lines[rnd(lines.length)],isNew=!S.dex[L.id];
   S.eggs.splice(i,1);const pet={id:Date.now().toString(36),line:L.id,stage:1,lv:1,xp:0,rarity:egg.rarity,tal:rollTalent(egg.rarity)};S.pets.push(pet);noteBest(pet);if(S.active<0)S.active=S.pets.length-1;
   S.dex[L.id]=Math.max(S.dex[L.id]||0,1);save();beep('evo');
-  const s=modal('<div class="h2">💎 It awakened!</div><div id="hm"></div><div class="tagrow">'+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:egg.rarity,size:'l'})+'</div>'+statsHTML(pet)+'<div id="hb"></div>');
-  $('#hm',s).appendChild(monsterEl(L.id,1,160));Speech.speak(L.names[0]);
+  const s=modal(`<div class="cine" style="--ec:${rarOf(egg.rarity).color}"><div class="rays"></div><div class="h2">💎 It awakened!</div>${isNew?'<span class="newbadge">NEW! Added to Dex</span>':''}<div id="hm"></div><div class="tagrow">`+nameTag({name:L.names[0],el:L.el,lv:1,stage:1,rarity:egg.rarity,size:'l'})+'</div>'+statsHTML(pet,true)+'<div id="hb"></div></div>');
+  {const mm=monsterEl(L.id,1,160);mm.classList.add('glow','pop');$('#hm',s).appendChild(mm)}Speech.speak(L.names[0]);
   const b=h('<button class="btn">Yay!</button>');b.onclick=()=>{closeLayer();busy=false;go('home')};$('#hb',s).appendChild(b);
 }
 
@@ -77,7 +70,7 @@ function titleScreen(){
   m.innerHTML=`<div class="ttl"><div class="ttl-gems">${gems.map((e,i)=>`<img src="${A(`assets/gems/gem_${e}.png`)}" style="--i:${i};top:${14+(i%3)*9}%" alt="" onerror="this.remove()">`).join('')}</div>
    <div class="ttl-logo"><img src="${A('assets/title/logo.png')}" alt="Engmon" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ttl-logotxt',innerHTML:'Eng<span>mon</span><small>English Monsters</small>'}))"></div>
    <div class="ttl-cast" id="tc"></div>
-   <button class="ttl-play" id="tp">▶ ${have?'Play!':'Start!'}</button><div class="ttl-tap">Tap to start</div></div>`;
+   <button class="ttl-play" id="tp">▶ ${have?'Continue':'Start'}</button><div class="ttl-tap">Tap to start</div></div>`;
   const cast=$('#tc'),px=Math.max(70,Math.min(130,Math.round(H*.27)));
   const base=have?S.pets.slice().sort((a,b)=>b.lv-a.lv).slice(0,3):[{line:'fire1',stage:1},{line:'water1',stage:1},{line:'nature1',stage:1}];
   const hero=new Image();hero.className='ttl-hero';hero.style.height=Math.round(px*1.15)+'px';hero.src='assets/world/hero_boy_down_2.png';hero.onerror=()=>hero.remove();
@@ -140,64 +133,86 @@ async function runStage(w,i,items){
   const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('study',w.id)};$('#rb',s).appendChild(b);
 }
 
-/* ---------- BATTLE (단어/문장을 읽어서 공격) ---------- */
+/* ---------- BATTLE (단어/문장을 읽어서 공격) — 전체 화면 전투 + 하단 문제 독 ---------- */
 function battle(){
-  const p=activePet(),m=main();
-  if(!p){m.innerHTML='<div class="card center"><p>Awaken a monster first!</p><button class="btn" data-go="eggs">💎 Gems</button></div>';return}
-  m.innerHTML='<div class="card center"><div class="h2">⚔️ Battle</div><p>Read words to attack!<br>Sentences = big damage!</p><button class="btn" id="bs">Start</button></div>';
-  $('#bs').onclick=()=>runBattle(p);
+  const p=activePet();
+  if(!p){main().innerHTML='<div class="card center"><p>Awaken a monster first!</p><button class="btn" data-go="eggs">Go to Gems</button></div>';return}
+  runBattle(p);
 }
+window.BATT=null;
 async function runBattle(p){
-  busy=true;const pl=lineOf(p.line),el=ELEMENTS[pl.el];
+  busy=true;let quit=false,wake=null;const pl=lineOf(p.line),el=ELEMENTS[pl.el];
   const eL=LINES[rnd(LINES.length)],eStage=Math.max(1,Math.min(4,p.stage-rnd(2))),eEl=ELEMENTS[eL.el];
-  const ep=ensureTal({stage:eStage,lv:STAGE_LV[eStage-1]+rnd(3),rarity:'common'}),pMax=3+Math.floor(statOf(p,'hp')/45),eMax=5+Math.floor(statOf(ep,'hp')/45);let eHP=eMax,pHP=pMax;const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
-  const m=main();
-  m.innerHTML=`<div class="card center"><div class="row"><span id="en">${nameTag({name:eL.names[eStage-1],el:eL.el,lv:ep.lv,stage:eStage,size:'m'})}</span><span class="sp"></span><span id="ehp"></span></div><div id="em" style="min-height:150px"></div>
-   <div class="msg" id="bm">${adv?'Super effective! 💥':weak?'Tough enemy… 😬':'A wild monster appeared!'}</div>
-   <div id="pm"></div><div class="row"><span>${nameTag({name:pl.names[p.stage-1],el:pl.el,lv:p.lv,stage:p.stage,size:'m'})}</span><span class="sp"></span><span id="php"></span></div><button class="btn" id="atk">⚔️ Attack!</button></div>`;
-  const em=monsterEl(eL.id,eStage,130),pm=monsterEl(p.line,p.stage,110);$('#em').appendChild(em);$('#pm').appendChild(pm);
-  const hud=()=>{$('#ehp').textContent='❤️'.repeat(Math.max(0,eHP))+'🖤'.repeat(Math.max(0,eMax-eHP));$('#php').textContent='❤️'.repeat(pHP)+'🖤'.repeat(Math.max(0,pMax-pHP))};hud();
+  const ep=ensureTal({stage:eStage,lv:STAGE_LV[eStage-1]+rnd(3),rarity:'common'}),pMax=3+Math.floor(statOf(p,'hp')/45),eMax=5+Math.floor(statOf(ep,'hp')/45);let eHP=eMax,pHP=pMax;
+  const adv=(CHART[pl.el]||[]).includes(eL.el),weak=(CHART[eL.el]||[]).includes(pl.el);
+  const m=main(),px=Math.round(Math.max(84,Math.min(170,innerHeight*.27)));
+  m.innerHTML=`<div class="arena" id="ar" style="--ec1:${el.color};--ec2:${eEl.color}"><div class="bmsg" id="bm"></div>
+   <div class="fighter en"><div class="plate">${nameTag({name:eL.names[eStage-1],el:eL.el,lv:ep.lv,stage:eStage,size:'s'})}<div class="bar hp"><i id="eh"></i></div><div class="hpt"><span>HP</span><span id="et"></span></div></div><div style="position:relative;padding-bottom:6px"><div class="ground"></div><div id="em"></div></div></div>
+   <div class="fighter pl"><div class="plate">${nameTag({name:pl.names[p.stage-1],el:pl.el,lv:p.lv,stage:p.stage,size:'s'})}<div class="bar hp"><i id="ph"></i></div><div class="hpt"><span>HP</span><span id="pt"></span></div></div><div style="position:relative;padding-bottom:6px"><div class="ground"></div><div id="pm"></div></div></div></div>
+   <div class="dock" id="dock"></div>`;
+  const em=monsterEl(eL.id,eStage,px),pm=monsterEl(p.line,p.stage,Math.round(px*.92));$('#em').appendChild(em);$('#pm').appendChild(pm);
+  const ar=$('#ar'),dock=$('#dock');
+  const hud=()=>{$('#eh').style.width=Math.max(0,eHP/eMax*100)+'%';$('#ph').style.width=Math.max(0,pHP/pMax*100)+'%';$('#et').textContent=Math.max(0,eHP)+'/'+eMax;$('#pt').textContent=Math.max(0,pHP)+'/'+pMax};hud();
   const bm=t=>{$('#bm').textContent=t;narrate(t)};
-  await new Promise(done=>{$('#atk').onclick=async()=>{
-    const btn=$('#atk');btn.disabled=true;
+  const num=(node,t,cls)=>{const a=ar.getBoundingClientRect(),q=node.getBoundingClientRect(),d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=t;d.style.left=(q.left-a.left+q.width*.4)+'px';d.style.top=(q.top-a.top+q.height*.2)+'px';ar.appendChild(d);setTimeout(()=>d.remove(),950)};
+  window.BATT={ask(){if($('#layer').className)return;const s=modal('<div class="h2">Leave the battle?</div><div class="row" style="gap:10px;justify-content:center"><button class="btn" id="bs1" style="width:auto;padding:10px 26px">Stay</button><button class="btn g" id="bl1" style="width:auto;padding:10px 26px">Leave</button></div>');
+    $('#bs1',s).onclick=closeLayer;$('#bl1',s).onclick=()=>{closeLayer();quit=true;window.__chal&&window.__chal.abort();wake&&wake()}}};
+  bm(adv?'Super effective! 💥':weak?'Tough enemy… 😬':'A wild monster appeared!');
+  while(eHP>0&&pHP>0&&!quit){
+    dock.innerHTML=`<button class="btn" id="atk">${ic('battle',32)} Attack!</button>`;
+    await new Promise(r=>{wake=r;$('#atk').onclick=r});if(quit)break;
     const sentence=p.stage>=2&&Math.random()<.35,pool=sentence?WORLDS.find(w=>w.id==='talk').items:ALL_WORDS.filter(x=>x.w),item=pool[rnd(pool.length)];
-    const r=await runChallenge(item);
+    const r=await runChallenge(item,dock);if(quit||r.aborted)break;
     if(r.wrong<=1||r.mode==='pick'&&r.wrong<=2){
-      const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep(crit?'zap':'hit');bm(`${crit?'Critical! ⚡ ':''}Hit! −${dmg} 💥`);await sleep(500);pm.classList.remove('atk');em.classList.remove('hit');
-    }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');bm('Blocked! 🛡️');await sleep(600)}else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('hurt');bm('Ouch! The enemy hit you!');await sleep(500);pm.classList.remove('hit')}
-    addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));hud();await reward(p,item.s?6:2,r.mode);
-    if(eHP<=0||pHP<=0)return done();btn.disabled=false};
-  });
+      const crit=Math.random()<statOf(p,'spd')/(statOf(p,'spd')+120);let dmg=(sentence?3:1)+(adv?1:0)+Math.floor(statOf(p,'atk')/35)-Math.floor(statOf(ep,'def')/60);dmg=Math.max(1,dmg)+(crit?1:0);eHP-=dmg;
+      pm.classList.add('atk');pm.play&&pm.play('atk');fxShoot(pm,em,pl.el);await sleep(380);em.classList.add('hit');em.play&&em.play('hit');fxHit(em,sentence);beep(crit?'zap':'hit');ar.classList.add('shake');setTimeout(()=>ar.classList.remove('shake'),450);
+      num(em,'-'+dmg,'');bm(`${crit?'Critical! ⚡ ':''}Hit!`);hud();await sleep(550);pm.classList.remove('atk');em.classList.remove('hit');
+    }else if(Math.random()<statOf(p,'def')/(statOf(p,'def')+150)){beep('ok');num(pm,'Block!','heal');bm('Blocked! 🛡️');await sleep(650)}
+    else{pHP--;pm.classList.add('hit');pm.play&&pm.play('hit');fxHit(pm,false);beep('hurt');num(pm,'-1','');bm('Ouch! Try again next time!');hud();await sleep(550);pm.classList.remove('hit')}
+    addTrain(p,'atk',(item.s?1:.5)*(r.mode==='speak'?1:.5));await reward(p,item.s?6:2,r.mode);
+  }
+  window.BATT=null;
+  if(quit){busy=false;go('home');return}
   const win=eHP<=0,coins=win?5:1;S.coins+=coins;if(win&&Math.random()<.5)S.balls.red++;save();busy=false;beep(win?'win':'bad');
-  const s=modal(`<div class="h2">${win?'🎉 You win!':'Good try! 💪'}</div><p>+${coins} 🪙</p><div id="rb"></div>`);
+  if(win){pm.classList.add('r-play');$('#bm').textContent='You win! 🎉'}
+  const s=modal(`<div class="h2">${win?'🎉 You win!':'Good try! 💪'}</div><p>+${coins} ${COINIMG?'<img class="coinimg" src="assets/ui/coin.png" alt="">':'🪙'}</p><div id="rb"></div>`);
   const b=h('<button class="btn">OK</button>');b.onclick=()=>{closeLayer();go('home')};$('#rb',s).appendChild(b);
-  if(win){const r=gainXP(p,20);if(r.evolved){closeLayer();await showEvolve(p,r.from);go('home')}}
+  if(win){const r=gainXP(p,15);xpPop&&0;if(r.evolved){closeLayer();await showEvolve(p,r.from);go('home')}}
 }
 
 /* ---------- DEX ---------- */
 function dex(){
-  const m=main();let html=`<div class="card center"><div class="h2">📖 Found ${Object.values(S.dex).filter(Boolean).length} / ${LINES.length}</div><small>Tap a monster to see details</small></div>`;
-  for(const k in ELEMENTS){html+=`<div class="dexh" style="--ec:${ELEMENTS[k].color}">${elBadge(k,30)}${ELEMENTS[k].name}</div><div class="grid g2" id="dx-${k}"></div>`}
-  m.innerHTML=html;
-  LINES.forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile" style="padding:6px"><div class="row" style="justify-content:center;gap:1px;flex-wrap:nowrap"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}${(S.best||{})[L.id]?` <span class="stars" style="font-size:10px">${'★'.repeat(S.best[L.id])}</span>`:''}</small></button>`);
+  const m=main();let html=`<div class="row" style="margin:2px 2px 4px"><b class="h2" style="margin:0">Found ${Object.values(S.dex).filter(Boolean).length} / ${LINES.length}</b></div>${filterBar()}`;
+  for(const k in ELEMENTS){if(FILT&&FILT!==k)continue;html+=`<div class="dexh" style="--ec:${ELEMENTS[k].color}">${elBadge(k,30)}${ELEMENTS[k].name}</div><div class="grid g2" id="dx-${k}"></div>`}
+  m.innerHTML=html;bindFilter(dex);
+  LINES.filter(L=>!FILT||L.el===FILT).forEach(L=>{const got=S.dex[L.id]||0,t=h(`<button class="tile dexc" style="padding:6px"><div class="row" style="justify-content:center;gap:1px;flex-wrap:nowrap"></div><small>${got?L.names[Math.max(0,got-1)]:'???'}${(S.best||{})[L.id]?` <span class="stars" style="font-size:10px">${'★'.repeat(S.best[L.id])}</span>`:''}</small></button>`);
     const row=$('.row',t);for(let st=1;st<=4;st++)row.appendChild(monsterEl(L.id,st,st===4?38:34,{sil:st>got}));
     t.onclick=()=>{if(!got){toast('Not found yet 🔒');return}dexDetail(L)};$('#dx-'+L.el).appendChild(t)});
 }
 
-/* ---------- SETTINGS ---------- */
+/* ---------- 부모 모드 (학습 현황 · 소리 · 데이터) ---------- */
+function applyMotion(){document.body.classList.toggle('rm',!!S.settings.rm)}
+function applyVol(){try{if(BGM)BGM.volume=(S.settings.mv==null?.28:S.settings.mv)}catch(e){}}
 function settings(){
-  const m=main(),st=S.settings,known=Object.values(S.stats).filter(x=>x.ok>0).length;
-  m.innerHTML=`<div class="card"><div class="h2">Parent zone</div>
-   <div class="row"><span class="sp">🇰🇷 Show Korean hints</span><button class="btn g" id="t1" style="width:auto;margin:0;padding:8px 16px">${st.ko?'On':'Off'}</button></div>
-   <div class="row" style="margin-top:8px"><span class="sp">🎤 Speech recognition ${Speech.supported?'':'(not supported here)'}</span><button class="btn g" id="t2" style="width:auto;margin:0;padding:8px 16px">${st.speech&&Speech.supported?'On':'Off'}</button></div>
-   <div class="row" style="margin-top:8px"><span class="sp">🎵 Music</span><button class="btn g" id="t5" style="width:auto;margin:0;padding:8px 16px">${st.music!==false?'On':'Off'}</button></div>
-   <div class="row" style="margin-top:8px"><span class="sp">🔊 Sound effects</span><button class="btn g" id="t3" style="width:auto;margin:0;padding:8px 16px">${st.sound?'On':'Off'}</button></div>
-   <div class="row" style="margin-top:8px"><span class="sp">👆 Tap text to hear · hold to see Korean</span><button class="btn g" id="t4" style="width:auto;margin:0;padding:8px 16px">${st.read!==false?'On':'Off'}</button></div></div>
-   <div class="card"><div class="h2">Progress</div><p>Words read correctly: <b>${known}</b> / ${ALL_WORDS.length}<br>Monsters: <b>${S.pets.length}</b> · Dex: <b>${Object.values(S.dex).filter(Boolean).length}</b> / ${LINES.length} lines</p></div>
-   <button class="btn g" id="rs">Reset all data</button>`;
-  $('#t1').onclick=()=>{st.ko=!st.ko;save();settings()};$('#t2').onclick=()=>{st.speech=!st.speech;save();settings()};$('#t5').onclick=()=>{st.music=st.music===false;save();st.music===false?bgmStop():bgmStart();settings()};$('#t3').onclick=()=>{st.sound=!st.sound;save();settings()};$('#t4').onclick=()=>{st.read=st.read===false;save();settings()};
+  const m=main(),st=S.settings,known=Object.values(S.stats).filter(x=>x.ok>0),weak=Object.entries(S.stats).filter(([k,v])=>v.miss>v.ok).map(([k])=>k).slice(0,12);
+  const tg=(id,label,on)=>`<div class="row prow"><span class="sp">${label}</span><button class="btn g" id="${id}" style="width:auto;margin:0;padding:6px 16px;min-height:44px">${on?'On':'Off'}</button></div>`;
+  const sl=(id,label,v)=>`<div class="row prow"><span style="min-width:120px">${label}</span><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}" style="flex:1;height:32px"></div>`;
+  m.innerHTML=`<div class="tabs"><button class="on">Parent zone</button></div>
+   <div class="pgrid"><div class="card"><div class="h2">Learning</div>
+    <p>Words read correctly: <b>${known.length}</b> / ${ALL_WORDS.length}<br>Monsters: <b>${S.pets.length}</b> · Dex: <b>${Object.values(S.dex).filter(Boolean).length}</b> / ${LINES.length}</p>
+    <div class="bar" style="margin:4px 0 8px"><i style="width:${Math.min(100,known.length/ALL_WORDS.length*100)}%"></i></div>
+    <small>${weak.length?'Need practice: <b>'+weak.join(', ')+'</b>':'No tricky words yet 🎉'}</small></div>
+   <div class="card"><div class="h2">Sound</div>${tg('t5','🎵 Music',st.music!==false)}${sl('v1','Music volume',st.mv==null?.28:st.mv)}${tg('t3','🔊 Sound effects',st.sound)}${sl('v2','Effects volume',st.sv==null?1:st.sv)}</div>
+   <div class="card"><div class="h2">Reading</div>${tg('t1','🇰🇷 Korean hints',st.ko)}${tg('t2','🎤 Speech recognition'+(Speech.supported?'':' (not supported here)'),st.speech&&Speech.supported)}${tg('t4','👆 Tap text to hear',st.read!==false)}</div>
+   <div class="card"><div class="h2">Comfort</div>${tg('t6','🌀 Reduce motion',!!st.rm)}${tg('t7','🔇 Mute everything',st.sound===false&&st.music===false)}<button class="btn g" id="rs" style="margin-top:10px">Reset all data</button></div></div>`;
+  const re=()=>settings();
+  $('#t1').onclick=()=>{st.ko=!st.ko;save();re()};$('#t2').onclick=()=>{st.speech=!st.speech;save();re()};$('#t5').onclick=()=>{st.music=st.music===false;save();st.music===false?bgmStop():bgmStart();re()};$('#t3').onclick=()=>{st.sound=!st.sound;save();re()};$('#t4').onclick=()=>{st.read=st.read===false;save();re()};
+  $('#t6').onclick=()=>{st.rm=!st.rm;save();applyMotion();re()};
+  $('#t7').onclick=()=>{const mute=!(st.sound===false&&st.music===false);st.sound=!mute;st.music=!mute;save();mute?bgmStop():bgmStart();re()};
+  $('#v1').oninput=e=>{st.mv=e.target.value/100;save();applyVol()};$('#v2').oninput=e=>{st.sv=e.target.value/100;save()};
   let sure=false;$('#rs').onclick=()=>{if(!sure){sure=true;$('#rs').textContent='Tap again to erase everything';return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();go('home')};
 }
+applyMotion();
 
 /* ---------- MAZE ESCAPE : Up / Down / Left / Right ---------- */
 const DIRS={up:{dx:0,dy:-1,e:'⬆️',ko:'위로',o:'n'},down:{dx:0,dy:1,e:'⬇️',ko:'아래로',o:'s'},left:{dx:-1,dy:0,e:'⬅️',ko:'왼쪽',o:'w'},right:{dx:1,dy:0,e:'➡️',ko:'오른쪽',o:'e'}};
@@ -327,15 +342,13 @@ render();
 (function(){const i=document.querySelector('#rot .rimg');if(!i)return;i.onload=()=>{i.style.display='block';const p=document.querySelector('#rot .ph');if(p)p.style.display='none'};i.onerror=()=>{i.remove()};i.src='assets/title/rotate.png'})();
 
 /* 메뉴바 아이콘 그림 (assets/ui/nav_*.png 가 있으면 이모지 대신 사용) */
-const NAVIMG={home:'home',study:'study',battle:'battle',eggs:'gems',box:'monsters',dex:'dex',settings:'setup'};
+const NAVIMG={home:'home',study:'study',battle:'battle',box:'monsters'};
 (function(){
   document.querySelectorAll('#nav button').forEach(b=>{const n=NAVIMG[b.dataset.go],i=b.querySelector('i');if(!n||!i)return;
     const im=new Image();im.onload=()=>{i.innerHTML='';im.className='navimg';im.alt='';i.appendChild(im)};im.src='assets/ui/nav_'+n+'.png'});
+  {const i=document.querySelector('#nav [data-go=world] i'),im=new Image();im.onload=()=>{i.innerHTML='';im.className='navimg';im.alt='';i.appendChild(im)};im.src='assets/world/hero_boy_down_2.png'}
+  {const g=document.querySelector('#gear'),im=new Image();im.onload=()=>{g.innerHTML='';g.appendChild(im)};im.src='assets/ui/nav_setup.png'}
   const c=new Image();c.onload=()=>{COINIMG=true;try{render()}catch(e){}};c.src='assets/ui/coin.png';
 })();
-
-/* UI 스킨 로더 */
-(()=>{const names={pink:'btn_pink',blue:'btn_blue',gray:'btn_gray',green:'btn_green',panel:'panel'};let n=0;const tot=Object.keys(names).length;
-  for(const k in names){const p='assets/ui/'+names[k]+'.png',im=new Image();im.onload=()=>{document.documentElement.style.setProperty('--sk-'+k,`url(${new URL(A(p),location.href).href})`);if(++n===tot)document.body.classList.add('uiskin')};im.src=p}})();
 
 (()=>{const i=new Image();i.onload=()=>document.body.classList.add('titleart');i.src='assets/title/title_bg.jpg'})();
